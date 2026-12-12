@@ -106,7 +106,7 @@
     const maxEnergy = 100;
 
     function updateUI() {
-      document.getElementById('balance').innerText = Math.floor(coins).toLocaleString();
+      document.getElementById('balance').innerText = coins.toFixed(1);
       document.getElementById('usd-val').innerText = '≈ $' + (coins / 10000).toFixed(4) + ' USD';
       document.getElementById('energy-label').innerText = energy + ' / ' + maxEnergy;
       document.getElementById('energy-fill').style.width = (energy / maxEnergy * 100) + '%';
