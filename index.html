@@ -199,6 +199,11 @@
         showToast('⚠️ Sin conexión. Revisa tu internet.', '#ef4444');
       });
     });
+    document.getElementById('share-btn').addEventListener('click', () => {
+      const botUrl = encodeURIComponent('https://' + 't.me/' + 'CriptoMinero5678_bot');
+      const text = encodeURIComponent('⛏️ ¡Estoy minando monedas en CriptoMinero Play y retirando en USDT o Pago Móvil! Entra gratis aquí:');
+      tg.openTelegramLink('https://' + 't.me/share/url?url=' + botUrl + '&text=' + text);
+    });
 
     updateUI();
   </script>
