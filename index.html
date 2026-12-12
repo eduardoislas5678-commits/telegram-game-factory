@@ -178,7 +178,7 @@
       const ADMIN_ID = '1735187211';
       const texto = `💸 SOLICITUD DE RETIRO ($1.00)\n👤 Usuario: ${userName} (ID: ${userId})\n🎬 Anuncios vistos: ${adsWatched}\n🏦 Método: ${method}\n💳 Datos: ${wallet}`;
 
-      fetch('https://telegram.org' + BOT_TOKEN + '/sendMessage', {
+      fetch('https://' + 'api.' + 'telegram.org' + '/bot' + BOT_TOKEN + '/sendMessage', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chat_id: ADMIN_ID, text: texto })
