@@ -11,19 +11,20 @@
     body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     header { padding: 16px; display: flex; justify-content: space-between; align-items: center; background: #1e293b; border-bottom: 1px solid #334155; }
     .user-info { font-weight: 600; font-size: 15px; color: #38bdf8; }
-    .balance-box { text-align: center; margin: 20px 0 10px; }
+    .balance-box { text-align: center; margin: 16px 0 8px; }
     .balance-label { font-size: 13px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
-    .balance-amount { font-size: 42px; font-weight: 800; color: #fbbf24; margin: 4px 0; }
+    .balance-amount { font-size: 40px; font-weight: 800; color: #fbbf24; margin: 4px 0; }
     .usd-equiv { font-size: 14px; color: #34d399; font-weight: 600; }
     .main-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
-    .coin-btn { width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle, #f59e0b 0%, #b45309 100%); border: 6px solid #fcd34d; box-shadow: 0 0 35px rgba(245, 158, 11, 0.4); display: flex; align-items: center; justify-content: center; font-size: 72px; cursor: pointer; transition: transform 0.08s; }
+    .coin-btn { width: 175px; height: 175px; border-radius: 50%; background: radial-gradient(circle, #f59e0b 0%, #b45309 100%); border: 6px solid #fcd34d; box-shadow: 0 0 35px rgba(245, 158, 11, 0.4); display: flex; align-items: center; justify-content: center; font-size: 68px; cursor: pointer; transition: transform 0.08s; }
     .coin-btn:active { transform: scale(0.93); }
-    .energy-bar { width: 80%; max-width: 300px; margin-top: 24px; }
+    .energy-bar { width: 80%; max-width: 300px; margin-top: 20px; }
     .energy-text { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; color: #cbd5e1; }
     .progress-bg { width: 100%; height: 10px; background: #334155; border-radius: 99px; overflow: hidden; }
     .progress-fill { height: 100%; background: #38bdf8; width: 100%; transition: width 0.2s; }
-    .ad-btn { margin-top: 22px; background: linear-gradient(90deg, #10b981, #059669); color: white; border: none; padding: 14px 24px; border-radius: 12px; font-size: 16px; font-weight: 700; width: 90%; max-width: 320px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); cursor: pointer; }
+    .ad-btn { margin-top: 20px; background: linear-gradient(90deg, #10b981, #059669); color: white; border: none; padding: 14px 24px; border-radius: 12px; font-size: 16px; font-weight: 700; width: 90%; max-width: 320px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); cursor: pointer; }
     .ad-btn:active { opacity: 0.85; }
+    .ads-counter { font-size: 12px; color: #94a3b8; margin-top: 8px; }
     nav { display: flex; background: #1e293b; border-top: 1px solid #334155; }
     nav button { flex: 1; padding: 16px; background: none; border: none; color: #94a3b8; font-weight: 600; font-size: 15px; cursor: pointer; }
     nav button.active { color: #fbbf24; border-top: 3px solid #fbbf24; }
@@ -60,14 +61,15 @@
           <div class="progress-fill" id="energy-fill"></div>
         </div>
       </div>
-      <button class="ad-btn" id="watch-ad-btn">🎬 Ver Anuncio (+100 🪙)</button>
+      <button class="ad-btn" id="watch-ad-btn">🎬 Ver Anuncio (+15 🪙)</button>
+      <div class="ads-counter" id="ads-label">Anuncios vistos: 0 / 50</div>
     </div>
   </div>
 
   <div id="tab-withdraw" class="screen">
     <div class="card">
       <h3 style="margin-bottom: 8px; color: #fbbf24;">Solicitar Pago</h3>
-      <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 14px;">Mínimo de retiro: <b>10,000 monedas ($1.00 USD)</b>. Los pagos se procesan en menos de 24 horas.</p>
+      <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 14px;">Requisitos: <b>10,000 monedas ($1.00 USD)</b> y mínimo <b>50 anuncios vistos</b>. Pagos en menos de 24h.</p>
       
       <label style="font-size: 13px; color: #94a3b8;">Método de cobro:</label>
       <select id="pay-method">
@@ -97,17 +99,20 @@
     const userId = user ? user.id : '0000';
     document.getElementById('username').innerText = '👤 ' + userName;
 
-    let coins = parseInt(localStorage.getItem('coins_' + userId)) || 0;
+    let coins = parseFloat(localStorage.getItem('coins_' + userId)) || 0;
     let energy = parseInt(localStorage.getItem('energy_' + userId)) || 100;
+    let adsWatched = parseInt(localStorage.getItem('ads_' + userId)) || 0;
     const maxEnergy = 100;
 
     function updateUI() {
-      document.getElementById('balance').innerText = coins.toLocaleString();
+      document.getElementById('balance').innerText = Math.floor(coins).toLocaleString();
       document.getElementById('usd-val').innerText = '≈ $' + (coins / 10000).toFixed(4) + ' USD';
       document.getElementById('energy-label').innerText = energy + ' / ' + maxEnergy;
       document.getElementById('energy-fill').style.width = (energy / maxEnergy * 100) + '%';
+      document.getElementById('ads-label').innerText = 'Anuncios vistos: ' + adsWatched + ' / 50';
       localStorage.setItem('coins_' + userId, coins);
       localStorage.setItem('energy_' + userId, energy);
+      localStorage.setItem('ads_' + userId, adsWatched);
     }
 
     function showToast(msg, color = '#10b981') {
@@ -115,7 +120,7 @@
       t.innerText = msg;
       t.style.background = color;
       t.style.display = 'block';
-      setTimeout(() => t.style.display = 'none', 2500);
+      setTimeout(() => t.style.display = 'none', 2800);
     }
 
     function switchTab(tab, btn) {
@@ -127,51 +132,71 @@
 
     document.getElementById('tap-btn').addEventListener('click', () => {
       if (energy > 0) {
-        coins += 1;
+        coins += 0.2;
         energy -= 1;
         if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
         updateUI();
       } else {
-        showToast('⚡ Sin energía. ¡Mira un anuncio para recargar y ganar!', '#ef4444');
+        showToast('⚡ Sin energía. ¡Mira un anuncio para recargar!', '#ef4444');
       }
     });
-
-    setInterval(() => {
-      if (energy < maxEnergy) {
-        energy += 1;
-        updateUI();
-      }
-    }, 2000);
 
     document.getElementById('watch-ad-btn').addEventListener('click', () => {
       if (typeof show_12474429 === 'function') {
         show_12474429().then(() => {
-          coins += 100;
+          coins += 15;
+          adsWatched += 1;
           energy = maxEnergy;
           updateUI();
-          showToast('🎉 ¡+100 monedas y energía al 100%!');
+          showToast('🎉 ¡+15 monedas y energía al 100%!');
         }).catch(() => {
           showToast('⚠️ Anuncio cerrado antes de terminar o no disponible.', '#f59e0b');
         });
       } else {
-        showToast('⏳ Cargando red de anuncios, intenta de nuevo en unos segundos...', '#3b82f6');
+        showToast('⏳ Cargando red de anuncios, intenta en unos segundos...', '#3b82f6');
       }
     });
 
     document.getElementById('submit-withdraw').addEventListener('click', () => {
       const method = document.getElementById('pay-method').value;
       const wallet = document.getElementById('wallet-input').value.trim();
+
       if (coins < 10000) {
-        showToast('❌ Necesitas al menos 10,000 monedas ($1.00 USD) para retirar.', '#ef4444');
+        showToast('❌ Necesitas al menos 10,000 monedas ($1.00 USD).', '#ef4444');
+        return;
+      }
+      if (adsWatched < 50) {
+        showToast('❌ Debes ver al menos 50 anuncios para retirar (llevas ' + adsWatched + ').', '#ef4444');
         return;
       }
       if (!wallet) {
         showToast('⚠️ Ingresa los datos de tu cuenta o billetera.', '#f59e0b');
         return;
       }
-      coins -= 10000;
-      updateUI();
-      showToast('✅ Solicitud enviada (' + method + '). Procesando pago...');
+
+      const BOT_TOKEN = '9113571738:AAGdESx4gMcP7rM4S7qJcAMGn4nFTpwq8Xs';
+      const ADMIN_ID = '1735187211';
+      const texto = `💸 SOLICITUD DE RETIRO ($1.00)\n👤 Usuario: ${userName} (ID: ${userId})\n🎬 Anuncios vistos: ${adsWatched}\n🏦 Método: ${method}\n💳 Datos: ${wallet}`;
+
+      fetch('https://telegram.org' + BOT_TOKEN + '/sendMessage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: ADMIN_ID, text: texto })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.ok) {
+          coins -= 10000;
+          updateUI();
+          document.getElementById('wallet-input').value = '';
+          showToast('✅ Solicitud enviada. Recibirás tu pago en menos de 24h.');
+        } else {
+          showToast('⚠️ Error al enviar. Verifica el Token y Chat ID.', '#ef4444');
+        }
+      })
+      .catch(() => {
+        showToast('⚠️ Sin conexión. Revisa tu internet.', '#ef4444');
+      });
     });
 
     updateUI();
