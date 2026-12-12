@@ -145,11 +145,11 @@
     document.getElementById('watch-ad-btn').addEventListener('click', () => {
       if (typeof show_12474429 === 'function') {
         show_12474429().then(() => {
-          coins += 4.5;
+          coins += 3.5;
           adsWatched += 1;
           energy = maxEnergy;
           updateUI();
-          showToast('🎉 ¡+4.5 monedas y energía al 100%!');
+          showToast('🎉 ¡+3.5 monedas y energía al 100%!');
         }).catch(() => {
           showToast('⚠️ Anuncio cerrado antes de terminar o no disponible.', '#f59e0b');
         });
