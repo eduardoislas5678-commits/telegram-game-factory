@@ -133,7 +133,7 @@
 
     document.getElementById('tap-btn').addEventListener('click', () => {
       if (energy > 0) {
-        coins += 0.2;
+        coins += 0.01;
         energy -= 1;
         if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
         updateUI();
