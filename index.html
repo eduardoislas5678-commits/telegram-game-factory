@@ -311,9 +311,10 @@
     setInterval(updateUI, 60000);
 
     // Compartir juego
-    document.getElementById('share-btn').addEventListener('click', () => {
+        document.getElementById('share-btn').addEventListener('click', () => {
       const shareText = encodeURIComponent('⛏️ ¡Gana monedas minando y viendo videos en CriptoMinero Play!');
-      tg.openTelegramLink(`https://t.me{shareText}`);
+      const botUrl = 'https://' + 't.me/CriptoMinero5678_bot';
+      tg.openTelegramLink('https://' + 't.me/share/url?url=' + botUrl + '&text=' + shareText);
     });
 
     // --- SOLICITAR RETIRO ---
