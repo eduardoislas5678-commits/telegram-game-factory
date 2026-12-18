@@ -1,164 +1,195 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
   <defs>
+    <!-- Cielo atardecer profundo -->
     <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#e66c17"/>
-      <stop offset="38%" stop-color="#f39223"/>
-      <stop offset="68%" stop-color="#f9c835"/>
-      <stop offset="100%" stop-color="#fdf06f"/>
+      <stop offset="0%" stop-color="#c95610"/>
+      <stop offset="35%" stop-color="#eb821c"/>
+      <stop offset="68%" stop-color="#f7be2d"/>
+      <stop offset="100%" stop-color="#fef06f"/>
     </linearGradient>
-    <linearGradient id="copaOscura" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#5d8a24"/>
-      <stop offset="55%" stop-color="#3c6216"/>
-      <stop offset="100%" stop-color="#223b0a"/>
+
+    <!-- Degradado de hoja iluminada (izquierda) a sombra (derecha) -->
+    <linearGradient id="hojaLuz" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#84b835"/>
+      <stop offset="55%" stop-color="#568520"/>
+      <stop offset="100%" stop-color="#2c4a0d"/>
     </linearGradient>
-    <linearGradient id="copaMedia" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#76a832"/>
-      <stop offset="60%" stop-color="#4c7a1d"/>
-      <stop offset="100%" stop-color="#29470c"/>
+
+    <!-- Degradado de hoja profunda (capas traseras) -->
+    <linearGradient id="hojaSombra" x1="0" y1="0" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#5c8a22"/>
+      <stop offset="60%" stop-color="#3a5e13"/>
+      <stop offset="100%" stop-color="#1b3006"/>
     </linearGradient>
+
+    <!-- Tronco con luz cálida izquierda -->
     <linearGradient id="tronco" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#8c5828"/>
-      <stop offset="50%" stop-color="#693e18"/>
-      <stop offset="100%" stop-color="#3d220b"/>
+      <stop offset="0%" stop-color="#a36429"/>
+      <stop offset="45%" stop-color="#754316"/>
+      <stop offset="85%" stop-color="#47260a"/>
+      <stop offset="100%" stop-color="#291404"/>
     </linearGradient>
-    <linearGradient id="pasto" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#6fa12d"/>
-      <stop offset="45%" stop-color="#527d1e"/>
-      <stop offset="100%" stop-color="#375711"/>
+
+    <!-- Prado con perspectiva -->
+    <linearGradient id="prado" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#76a832"/>
+      <stop offset="40%" stop-color="#53801c"/>
+      <stop offset="100%" stop-color="#32520d"/>
     </linearGradient>
+
+    <!-- Sombra suave entre capas de hojas -->
+    <filter id="sombraHoja" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="2" dy="4" stdDeviation="2.5" flood-color="#122103" flood-opacity="0.55"/>
+    </filter>
   </defs>
 
-  <rect width="400" height="720" fill="url(#cielo)"/>
+  <!-- 1. CIELO -->
+  <rect width="360" height="640" fill="url(#cielo)"/>
 
-  <!-- Nubes -->
-  <path d="M-15 110 Q25 45 85 80 Q135 65 165 115 Q225 120 215 185 L-15 230 Z" fill="#b36b19" stroke="#5e370a" stroke-width="1.8" opacity="0.75"/>
-  <path d="M210 385 Q245 355 290 375 Q335 345 410 375 L410 425 L200 425 Z" fill="#9c5b14" stroke="#5e370a" stroke-width="1.5" opacity="0.7"/>
-  <g fill="#fce36d" stroke="#b36b19" stroke-width="1.2" opacity="0.85">
-    <path d="M235 95 Q260 80 285 90 Q310 75 332 95 Q300 104 235 95 Z"/>
-    <path d="M350 85 Q372 72 395 84 Q375 94 350 85 Z"/>
-    <path d="M315 245 Q350 230 385 246 Q358 255 315 245 Z"/>
+  <!-- 2. NUBES ESTRATIFICADAS EN EL HORIZONTE -->
+  <path d="M-20 95 Q25 25 85 65 Q140 50 175 100 Q235 105 225 170 L-20 215 Z" fill="#b56614" stroke="#5e3308" stroke-width="1.8" opacity="0.7"/>
+  <path d="M195 350 Q235 318 280 338 Q325 308 380 340 L380 390 L185 390 Z" fill="#9c5510" stroke="#5e3308" stroke-width="1.5" opacity="0.65"/>
+  <g fill="#fce574" stroke="#b56614" stroke-width="1.2" opacity="0.85">
+    <path d="M220 75 Q248 58 275 70 Q302 52 326 75 Q290 86 220 75 Z"/>
+    <path d="M315 65 Q338 50 365 64 Q342 75 315 65 Z"/>
+    <path d="M285 215 Q325 198 368 216 Q335 226 285 215 Z"/>
   </g>
 
-  <!-- Colinas y prado -->
-  <path d="M200 445 Q305 428 410 442 L410 510 L200 510 Z" fill="#639426" stroke="#1b2b08" stroke-width="2"/>
-  <path d="M255 460 Q335 448 410 458 L410 525 L255 525 Z" fill="#7bb035" stroke="#1b2b08" stroke-width="2"/>
-  <path d="M-10 472 Q165 425 410 508 L410 730 L-10 730 Z" fill="url(#pasto)" stroke="#1b2b08" stroke-width="2.5"/>
-  <path d="M205 472 Q260 555 165 725 M245 480 Q335 535 405 600 M0 630 Q145 590 405 695" fill="none" stroke="#1b2b08" stroke-width="1.8" opacity="0.65"/>
+  <!-- 3. COLINAS Y PRADERA EN PRIMER PLANO -->
+  <path d="M180 410 Q285 392 370 408 L370 475 L180 475 Z" fill="#639426" stroke="#182906" stroke-width="2"/>
+  <path d="M235 426 Q315 412 370 424 L370 490 L235 490 Z" fill="#7bb035" stroke="#182906" stroke-width="2"/>
+  <path d="M-10 440 Q155 390 370 476 L370 650 L-10 650 Z" fill="url(#prado)" stroke="#182906" stroke-width="2.5"/>
+  <path d="M195 440 Q250 520 155 645 M235 448 Q320 500 365 565 M0 575 Q135 535 365 625" fill="none" stroke="#182906" stroke-width="1.8" opacity="0.6"/>
 
-  <!-- Briznas de pasto -->
-  <g stroke="#1b2b08" stroke-width="1.6" stroke-linecap="round" fill="none">
-    <path d="M95 585 L92 577 M99 585 L100 576 M103 585 L106 578"/>
-    <path d="M265 565 L262 557 M269 565 L270 556 M273 565 L276 558"/>
-    <path d="M320 650 L317 642 M324 650 L325 641 M328 650 L331 643"/>
-    <path d="M75 685 L72 677 M79 685 L80 676 M83 685 L86 678"/>
+  <!-- Briznas de hierba -->
+  <g stroke="#182906" stroke-width="1.6" stroke-linecap="round" fill="none">
+    <path d="M85 535 L82 527 M89 535 L90 526 M93 535 L96 528"/>
+    <path d="M245 518 L242 510 M249 518 L250 509 M253 518 L256 511"/>
+    <path d="M295 595 L292 587 M299 595 L300 586 M303 595 L306 588"/>
+    <path d="M65 615 L62 607 M69 615 L70 606 M73 615 L76 608"/>
   </g>
 
-  <!-- Estanque, piedras y pozo -->
-  <ellipse cx="182" cy="505" rx="36" ry="9" fill="#3a8fb7" stroke="#1b2b08" stroke-width="2"/>
-  <ellipse cx="166" cy="504" rx="5" ry="2" fill="#527d1e" stroke="#1b2b08" stroke-width="1"/>
-  <ellipse cx="192" cy="507" rx="4" ry="1.8" fill="#527d1e" stroke="#1b2b08" stroke-width="1"/>
+  <!-- 4. ESTANQUE, PIEDRAS Y POZO -->
+  <ellipse cx="168" cy="472" rx="34" ry="8.5" fill="#3a8fb7" stroke="#182906" stroke-width="2"/>
+  <ellipse cx="154" cy="471" rx="4.5" ry="1.8" fill="#53801c" stroke="#182906" stroke-width="1"/>
+  <ellipse cx="178" cy="474" rx="4" ry="1.6" fill="#53801c" stroke="#182906" stroke-width="1"/>
   <g fill="#8c857b" stroke="#1c1917" stroke-width="1.8">
-    <ellipse cx="115" cy="518" rx="8" ry="4.2"/>
-    <ellipse cx="134" cy="525" rx="9.5" ry="4.8"/>
-    <ellipse cx="156" cy="530" rx="8.5" ry="4.2"/>
-    <ellipse cx="179" cy="533" rx="10.5" ry="5"/>
-    <ellipse cx="202" cy="529" rx="8.5" ry="4.2"/>
-    <ellipse cx="223" cy="523" rx="9.5" ry="4.8"/>
-    <ellipse cx="243" cy="517" rx="8" ry="3.8"/>
+    <ellipse cx="102" cy="484" rx="7.5" ry="4"/>
+    <ellipse cx="120" cy="491" rx="9" ry="4.5"/>
+    <ellipse cx="141" cy="496" rx="8" ry="4"/>
+    <ellipse cx="163" cy="499" rx="10" ry="4.8"/>
+    <ellipse cx="185" cy="495" rx="8" ry="4"/>
+    <ellipse cx="205" cy="489" rx="9" ry="4.5"/>
+    <ellipse cx="224" cy="483" rx="7.5" ry="3.6"/>
   </g>
   <g stroke="#1c1917" stroke-width="2" stroke-linejoin="round">
-    <rect x="35" y="572" width="28" height="24" fill="#693e18"/>
-    <line x1="40" y1="556" x2="40" y2="572"/>
-    <line x1="58" y1="556" x2="58" y2="572"/>
-    <ellipse cx="49" cy="554" rx="20" ry="7" fill="#57534e"/>
+    <rect x="28" y="528" width="26" height="22" fill="#693e18"/>
+    <line x1="33" y1="513" x2="33" y2="528"/>
+    <line x1="49" y1="513" x2="49" y2="528"/>
+    <ellipse cx="41" cy="511" rx="19" ry="6.5" fill="#57534e"/>
   </g>
-  <!-- Tronco, ramas y raíces -->
+  <!-- 5. TRONCO GRUESO, RAÍCES Y RAMAS -->
   <g fill="url(#tronco)" stroke="#241305" stroke-width="2.6" stroke-linejoin="round">
-    <path d="M98 220 Q48 212 32 175 L46 171 Q60 200 105 206 Z"/>
-    <path d="M218 332 Q268 326 280 280 L292 284 Q282 342 218 348 Z"/>
-    <path d="M84 470 Q112 405 110 302 L210 302 Q206 405 240 480 Q206 464 185 484 Q162 458 140 482 Q116 460 84 470 Z"/>
+    <!-- Rama izquierda hacia el bote -->
+    <path d="M88 188 Q38 180 22 142 L36 138 Q50 168 95 174 Z"/>
+    <!-- Rama derecha hacia la torre -->
+    <path d="M208 298 Q258 292 270 246 L282 250 Q272 308 208 314 Z"/>
+    <!-- Tronco principal y raíces retorcidas -->
+    <path d="M72 436 Q100 370 98 268 L198 268 Q194 370 228 446 Q194 430 173 450 Q150 424 128 448 Q104 426 72 436 Z"/>
   </g>
-  <path d="M135 350 L128 445 M162 338 L162 458 M190 355 L198 445" stroke="#241305" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <!-- Vetas de corteza -->
+  <path d="M122 315 L115 412 M150 302 L150 425 M178 320 L186 412 M136 345 L134 405" stroke="#241305" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
 
-  <!-- Campana / Colmena dorada -->
+  <!-- 6. CAMPANA DORADA COLGANDO -->
   <g stroke="#241305" stroke-width="2">
-    <line x1="288" y1="315" x2="288" y2="352"/>
-    <ellipse cx="288" cy="368" rx="13" ry="16.5" fill="#e09f24"/>
-    <path d="M275 363 Q288 368 301 363 M275 373 Q288 378 301 373" fill="none"/>
-    <circle cx="288" cy="388" r="3.5" fill="#a86d11"/>
+    <line x1="278" y1="282" x2="278" y2="318"/>
+    <ellipse cx="278" cy="334" rx="12.5" ry="16" fill="#e09f24"/>
+    <path d="M265.5 329 Q278 334 290.5 329 M265.5 339 Q278 344 290.5 339" fill="none"/>
+    <circle cx="278" cy="354" r="3.5" fill="#a86d11"/>
   </g>
 
-  <!-- Bote con sombrilla -->
+  <!-- 7. BOTE CON SOMBRILLA ARRIBA A LA IZQUIERDA -->
   <g stroke="#241305" stroke-width="2" stroke-linejoin="round">
-    <line x1="38" y1="138" x2="38" y2="166"/>
-    <path d="M10 138 Q38 115 66 138 Z" fill="#f7e8c6"/>
-    <path d="M25 138 Q38 115 51 138 Z" fill="#c93b2b"/>
-    <path d="M14 164 L62 164 L56 178 L20 178 Z" fill="#f2efe9"/>
-    <line x1="16" y1="169" x2="60" y2="169" stroke="#c93b2b" stroke-width="2.5"/>
+    <line x1="30" y1="106" x2="30" y2="134"/>
+    <path d="M3 106 Q30 83 57 106 Z" fill="#f7e8c6"/>
+    <path d="M17 106 Q30 83 43 106 Z" fill="#c93b2b"/>
+    <path d="M7 132 L53 132 L47 146 L13 146 Z" fill="#f2efe9"/>
+    <line x1="9" y1="137" x2="51" y2="137" stroke="#c93b2b" stroke-width="2.5"/>
   </g>
 
-  <!-- Plataforma de madera -->
+  <!-- 8. PLATAFORMA DE MADERA CON BARANDAL -->
   <g fill="#8c5828" stroke="#241305" stroke-width="2" stroke-linejoin="round">
-    <polygon points="64,370 226,370 236,381 56,381"/>
-    <line x1="64" y1="358" x2="226" y2="358"/>
-    <line x1="75" y1="358" x2="75" y2="370"/>
-    <line x1="102" y1="358" x2="102" y2="370"/>
-    <line x1="130" y1="358" x2="130" y2="370"/>
-    <line x1="162" y1="358" x2="162" y2="370"/>
-    <line x1="192" y1="358" x2="192" y2="370"/>
-    <line x1="216" y1="358" x2="216" y2="370"/>
+    <polygon points="52,336 214,336 224,347 44,347"/>
+    <line x1="52" y1="324" x2="214" y2="324"/>
+    <line x1="63" y1="324" x2="63" y2="336"/>
+    <line x1="90" y1="324" x2="90" y2="336"/>
+    <line x1="118" y1="324" x2="118" y2="336"/>
+    <line x1="150" y1="324" x2="150" y2="336"/>
+    <line x1="180" y1="324" x2="180" y2="336"/>
+    <line x1="204" y1="324" x2="204" y2="336"/>
   </g>
 
-  <!-- Cabaña azul en la base -->
+  <!-- 9. CABAÑA AZUL EN LA BASE -->
   <g stroke="#1b1c36" stroke-width="2" stroke-linejoin="round">
-    <rect x="48" y="438" width="92" height="36" fill="#78361c"/>
-    <polygon points="40,440 77,408 114,440" fill="#3a4a63"/>
-    <polygon points="94,440 123,414 152,440" fill="#4c5e7a"/>
-    <line x1="56" y1="427" x2="98" y2="427" stroke-width="1.3"/>
-    <line x1="106" y1="428" x2="140" y2="428" stroke-width="1.3"/>
-    <rect x="83" y="452" width="14" height="22" fill="#3d220b"/>
-    <rect x="59" y="450" width="11" height="11" fill="#fce36d"/>
-    <rect x="114" y="450" width="11" height="11" fill="#fce36d"/>
+    <rect x="38" y="404" width="90" height="35" fill="#78361c"/>
+    <polygon points="30,406 66,374 102,406" fill="#3a4a63"/>
+    <polygon points="82,406 111,380 140,406" fill="#4c5e7a"/>
+    <line x1="46" y1="393" x2="86" y2="393" stroke-width="1.3"/>
+    <line x1="94" y1="394" x2="128" y2="394" stroke-width="1.3"/>
+    <rect x="72" y="418" width="14" height="21" fill="#3d220b"/>
+    <rect x="49" y="416" width="11" height="11" fill="#fce36d"/>
+    <rect x="102" y="416" width="11" height="11" fill="#fce36d"/>
   </g>
 
-  <!-- Chimenea y humo -->
+  <!-- 10. CHIMENEA Y HUMO -->
   <g fill="#f7e8c6" opacity="0.65">
-    <circle cx="235" cy="122" r="5.5"/>
-    <circle cx="245" cy="110" r="7.5"/>
-    <circle cx="258" cy="98" r="9.5"/>
+    <circle cx="225" cy="92" r="5"/>
+    <circle cx="235" cy="80" r="7"/>
+    <circle cx="247" cy="68" r="9"/>
   </g>
-  <path d="M196 172 L230 172 L230 134 L238 134 L238 180 L196 180 Z" fill="#3a4a63" stroke="#111827" stroke-width="2"/>
+  <path d="M186 142 L220 142 L220 104 L228 104 L228 150 L186 150 Z" fill="#3a4a63" stroke="#111827" stroke-width="2"/>
 
-  <!-- Copa principal grande (acercamiento) -->
-  <path d="M84 314 Q76 146 156 140 Q236 146 230 305 Q226 332 215 314 Q204 348 190 320 Q174 358 156 322 Q136 350 120 320 Q100 342 84 314 Z" fill="url(#copaOscura)" stroke="#142603" stroke-width="2.8" stroke-linejoin="round"/>
-  <path d="M190 148 Q234 158 228 305 Q224 330 215 314 Q208 338 198 322 Q208 225 190 148 Z" fill="#1a2e05" opacity="0.55"/>
-  <path d="M126 188 Q122 264 120 320 M160 168 Q158 250 156 322 M194 194 Q193 264 190 320" fill="none" stroke="#142603" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+  <!-- 11. COPA PRINCIPAL CON MECHONES INDEPENDIENTES SUPERPUESTOS -->
+  <g filter="url(#sombraHoja)" stroke="#142603" stroke-width="2.4" stroke-linejoin="round">
+    <!-- Capa trasera profunda -->
+    <path d="M68 282 Q60 112 146 106 Q232 112 224 274 Q216 298 205 280 Q192 315 176 286 Q158 322 140 288 Q120 318 102 286 Q82 308 68 282 Z" fill="url(#hojaSombra)"/>
+    <!-- Mechón central frontal con volumen -->
+    <path d="M114 286 Q110 132 148 126 Q186 132 182 288 Q170 318 156 292 Q144 324 130 292 Q120 310 114 286 Z" fill="url(#hojaLuz)"/>
+    <!-- Mechón izquierdo superpuesto -->
+    <path d="M74 278 Q70 155 106 148 Q124 152 122 282 Q110 304 98 282 Q84 300 74 278 Z" fill="url(#hojaLuz)"/>
+    <!-- Mechón derecho superpuesto -->
+    <path d="M174 280 Q172 152 204 148 Q224 155 218 276 Q208 298 196 278 Q184 296 174 280 Z" fill="url(#hojaSombra)"/>
+  </g>
 
   <!-- Ventana encastrada -->
   <g stroke="#241305" stroke-width="2" stroke-linejoin="round">
-    <rect x="180" y="198" width="17" height="22" rx="2" fill="#fce36d"/>
-    <line x1="188.5" y1="198" x2="188.5" y2="220" stroke-width="1.5"/>
-    <line x1="180" y1="209" x2="197" y2="209" stroke-width="1.5"/>
-    <polygon points="176,198 188.5,186 201,198" fill="#8c5828"/>
+    <rect x="170" y="166" width="16" height="21" rx="2" fill="#fce36d"/>
+    <line x1="178" y1="166" x2="178" y2="187" stroke-width="1.5"/>
+    <line x1="170" y1="176.5" x2="186" y2="176.5" stroke-width="1.5"/>
+    <polygon points="166,166 178,154 190,166" fill="#8c5828"/>
   </g>
 
-  <!-- Puente colgante -->
-  <path d="M230 256 Q253 270 272 264" fill="none" stroke="#3d220b" stroke-width="3.5"/>
-  <path d="M230 247 Q253 261 272 255" fill="none" stroke="#693e18" stroke-width="1.8" stroke-dasharray="4,3"/>
+  <!-- 12. PUENTE COLGANTE Y TORRES SECUNDARIAS -->
+  <path d="M222 224 Q245 238 264 232" fill="none" stroke="#3d220b" stroke-width="3.5"/>
+  <path d="M222 215 Q245 229 264 223" fill="none" stroke="#693e18" stroke-width="1.8" stroke-dasharray="4,3"/>
 
   <!-- Torre derecha con bandera roja -->
-  <g>
-    <line x1="290" y1="192" x2="290" y2="226" stroke="#1c1917" stroke-width="2.5"/>
-    <path d="M290 195 Q310 188 325 198 Q310 205 290 204 Z" fill="#c93b2b" stroke="#450a0a" stroke-width="1.8"/>
-    <path d="M264 310 Q262 218 290 218 Q318 218 316 310 Q307 326 298 312 Q290 330 280 312 Q271 323 264 310 Z" fill="url(#copaMedia)" stroke="#142603" stroke-width="2.8" stroke-linejoin="round"/>
-    <rect x="284" y="242" width="12" height="14" rx="1.5" fill="#fce36d" stroke="#241305" stroke-width="1.8"/>
+  <g filter="url(#sombraHoja)">
+    <line x1="280" y1="160" x2="280" y2="194" stroke="#1c1917" stroke-width="2.5"/>
+    <path d="M280 163 Q300 156 315 166 Q300 173 280 172 Z" fill="#c93b2b" stroke="#450a0a" stroke-width="1.8"/>
+    <path d="M254 278 Q252 186 280 186 Q308 186 306 278 Q297 294 288 280 Q280 298 270 280 Q261 291 254 278 Z" fill="url(#hojaLuz)" stroke="#142603" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="274" y="210" width="12" height="14" rx="1.5" fill="#fce36d" stroke="#241305" stroke-width="1.8"/>
   </g>
 
   <!-- Torre media inferior -->
-  <path d="M176 408 Q174 332 202 332 Q230 332 228 408 Q217 424 208 410 Q200 427 191 410 Q182 421 176 408 Z" fill="url(#copaMedia)" stroke="#142603" stroke-width="2.8" stroke-linejoin="round"/>
-  <rect x="196" y="352" width="12" height="14" rx="1.5" fill="#fce36d" stroke="#241305" stroke-width="1.8"/>
+  <g filter="url(#sombraHoja)">
+    <path d="M166 374 Q164 298 192 298 Q220 298 218 374 Q207 390 198 376 Q190 393 181 376 Q172 387 166 374 Z" fill="url(#hojaLuz)" stroke="#142603" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="186" y="318" width="12" height="14" rx="1.5" fill="#fce36d" stroke="#241305" stroke-width="1.8"/>
+  </g>
 
   <!-- Torre pequeña izquierda -->
-  <path d="M22 342 Q20 268 42 268 Q64 268 62 342 Q53 356 47 343 Q41 358 34 343 Q28 352 22 342 Z" fill="url(#copaMedia)" stroke="#142603" stroke-width="2.8" stroke-linejoin="round"/>
-  <rect x="37" y="288" width="10" height="12" rx="1.5" fill="#fce36d" stroke="#241305" stroke-width="1.8"/>
+  <g filter="url(#sombraHoja)">
+    <path d="M14 308 Q12 234 34 234 Q56 234 54 308 Q45 322 39 309 Q33 324 26 309 Q20 318 14 308 Z" fill="url(#hojaLuz)" stroke="#142603" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="29" y="254" width="10" height="12" rx="1.5" fill="#fce36d" stroke="#241305" stroke-width="1.8"/>
+  </g>
 </svg>
