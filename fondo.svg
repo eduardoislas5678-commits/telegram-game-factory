@@ -1,4 +1,4 @@
-<svg xmlns="http://w3.org" viewBox="0 0 450 900" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 900" preserveAspectRatio="xMidYMid slice">
   <defs>
     <!-- Cielo atardecer cinematográfico -->
     <linearGradient id="cieloAtardecer" x1="0" y1="0" x2="0" y2="1">
@@ -194,3 +194,65 @@
     <line x1="170" y1="445" x2="160" y2="495"/>
     <line x1="156" y1="456" x2="168" y2="456"/>
     <line x1="154" y1="468" x2="166" y2="468"/>
+    <line x1="152" y1="480" x2="164" y2="480"/>
+  </g>
+
+  <!-- 10. CABAÑA DE TECHO AZUL EN LA BASE -->
+  <g stroke="#1e1b4b" stroke-width="2.5" stroke-linejoin="round">
+    <rect x="54" y="512" width="104" height="42" fill="#7c2d12"/>
+    <polygon points="46,514 87,478 128,514" fill="#334155"/>
+    <polygon points="105,514 138,484 172,514" fill="#475569"/>
+    <line x1="63" y1="500" x2="111" y2="500" stroke-width="1.5"/>
+    <line x1="118" y1="501" x2="157" y2="501" stroke-width="1.5"/>
+    <rect x="93" y="528" width="16" height="26" fill="#451a03"/>
+    <circle cx="105" cy="542" r="1.8" fill="#fde047" stroke="none"/>
+    <rect x="66" y="526" width="13" height="13" fill="#fef08a" filter="url(#brilloVentana)"/>
+    <rect x="128" y="526" width="13" height="13" fill="#fef08a" filter="url(#brilloVentana)"/>
+  </g>
+
+  <!-- 11. CHIMENEA SUPERIOR Y HUMO ANIMADO -->
+  <g fill="#fefce8" opacity="0.7">
+    <animateTransform attributeName="transform" type="translate" values="0,0; 6,-18; 12,-36" dur="4s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.75;0.4;0" dur="4s" repeatCount="indefinite"/>
+    <circle cx="264" cy="148" r="6"/>
+    <circle cx="275" cy="134" r="8.5"/>
+    <circle cx="290" cy="120" r="11"/>
+  </g>
+  <path d="M220 204 L258 204 L258 160 L268 160 L268 214 L220 214 Z" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+
+  <!-- 12. COPA PRINCIPAL CON VOLUMEN Y PLIEGUES -->
+  <path d="M94 366 Q86 172 175 166 Q264 172 258 356 Q254 386 242 366 Q230 404 214 372 Q196 415 176 375 Q154 407 136 372 Q114 397 94 366 Z" fill="url(#copaPrincipal)" stroke="#142603" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M214 176 Q262 186 256 356 Q252 384 242 366 Q234 394 224 376 Q234 265 214 176 Z" fill="#1a2e05" opacity="0.6"/>
+  <path d="M104 358 Q96 184 170 174 Q112 194 114 360 Z" fill="#a3e635" opacity="0.35"/>
+  <path d="M142 222 Q138 308 136 372 M180 198 Q178 292 176 375 M218 228 Q217 308 214 372" fill="none" stroke="#142603" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Ventana encastrada en la copa -->
+  <g stroke="#271204" stroke-width="2.5" stroke-linejoin="round">
+    <rect x="202" y="228" width="19" height="25" rx="2" fill="#fef08a" filter="url(#brilloVentana)"/>
+    <line x1="211.5" y1="228" x2="211.5" y2="253" stroke-width="1.8"/>
+    <line x1="202" y1="240.5" x2="221" y2="240.5" stroke-width="1.8"/>
+    <polygon points="198,228 211.5,214 225,228" fill="#92400e"/>
+  </g>
+
+  <!-- 13. PUENTE COLGANTE -->
+  <path d="M258 296 Q284 312 306 305" fill="none" stroke="#451a03" stroke-width="4"/>
+  <path d="M258 286 Q284 302 306 295" fill="none" stroke="#78350f" stroke-width="2" stroke-dasharray="4,3"/>
+
+  <!-- 14. TORRE DERECHA CON BANDERA ONDEANDO -->
+  <g>
+    <line x1="326" y1="220" x2="326" y2="260" stroke="#1c1917" stroke-width="3"/>
+    <path d="M326 223 Q349 215 366 226 Q349 235 326 234 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2">
+      <animate attributeName="d" values="M326 223 Q349 215 366 226 Q349 235 326 234 Z; M326 223 Q349 231 366 222 Q349 217 326 234 Z; M326 223 Q349 215 366 226 Q349 235 326 234 Z" dur="2.5s" repeatCount="indefinite"/>
+    </path>
+    <path d="M297 360 Q295 254 326 254 Q357 254 355 360 Q345 379 335 362 Q326 383 315 362 Q305 375 297 360 Z" fill="url(#copaSecundaria)" stroke="#142603" stroke-width="3.2" stroke-linejoin="round"/>
+    <rect x="319" y="280" width="14" height="16" rx="1.5" fill="#fef08a" stroke="#271204" stroke-width="2" filter="url(#brilloVentana)"/>
+  </g>
+
+  <!-- 15. TORRE MEDIA INFERIOR -->
+  <path d="M198 474 Q196 386 227 386 Q258 386 256 474 Q244 493 234 476 Q225 496 215 476 Q205 489 198 474 Z" fill="url(#copaSecundaria)" stroke="#142603" stroke-width="3.2" stroke-linejoin="round"/>
+  <rect x="220" y="408" width="14" height="16" rx="1.5" fill="#fef08a" stroke="#271204" stroke-width="2" filter="url(#brilloVentana)"/>
+
+  <!-- 16. TORRE PEQUEÑA IZQUIERDA -->
+  <path d="M26 398 Q24 314 49 314 Q74 314 72 398 Q62 414 55 399 Q48 417 40 399 Q33 410 26 398 Z" fill="url(#copaSecundaria)" stroke="#142603" stroke-width="3.2" stroke-linejoin="round"/>
+  <rect x="43" y="336" width="12" height="14" rx="1.5" fill="#fef08a" stroke="#271204" stroke-width="2" filter="url(#brilloVentana)"/>
+</svg>
