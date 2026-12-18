@@ -1,355 +1,472 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CriptoMinero Play</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- 1. Monetag SDK -->
-  <script data-zone="12474429" data-sdk="show_12474429" src="https://libtl.com/sdk.js"></script>
-  <!-- 2. AdsGram SDK -->
-  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
-  <!-- 3. RichAds Telegram SDK -->
-  <script src="https://richinfo.co/richpartners/telegram/js/tg-ob.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Guerra de Tarjetas - Arena PvP</title>
+  <script src="https://telegram.org"></script>
+  <script src="https://jsdelivr.net"></script>
+  <script src="cartas.js"></script>
+  <script src='https://libtl.com' data-zone='12474429' data-sdk='show_12474429'></script>
+  <script src="https://adsgram.ai"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none; }
-    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-    header { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; background: #1e293b; border-bottom: 1px solid #334155; }
-    .user-info { font-weight: 600; font-size: 14px; color: #38bdf8; }
-    .balance-box { text-align: center; margin: 12px 0 6px; }
-    .balance-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
-    .balance-amount { font-size: 38px; font-weight: 800; color: #fbbf24; margin: 2px 0; }
-    .usd-equiv { font-size: 14px; color: #34d399; font-weight: 600; }
-    .main-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; }
-    .coin-btn { width: 165px; height: 165px; border-radius: 50%; background: radial-gradient(circle, #f59e0b 0%, #b45309 100%); border: 6px solid #fcd34d; box-shadow: 0 0 35px rgba(245, 158, 11, 0.4); display: flex; align-items: center; justify-content: center; font-size: 64px; cursor: pointer; transition: transform 0.08s; }
-    .coin-btn:active { transform: scale(0.93); }
-    .energy-bar { width: 85%; max-width: 310px; margin-top: 18px; }
-    .energy-text { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; color: #cbd5e1; }
-    .progress-bg { width: 100%; height: 10px; background: #334155; border-radius: 99px; overflow: hidden; }
-    .progress-fill { height: 100%; background: #38bdf8; width: 100%; transition: width 0.2s; }
-    .ad-card { background: #1e293b; padding: 14px; border-radius: 14px; margin-bottom: 12px; border: 1px solid #334155; }
-    .ad-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .ad-title { font-weight: 700; font-size: 15px; color: #f8fafc; }
-    .ad-badge { font-size: 12px; background: #0f172a; color: #34d399; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
-    .ad-btn { background: linear-gradient(90deg, #10b981, #059669); color: white; border: none; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700; width: 100%; cursor: pointer; }
-    .ad-btn.blue { background: linear-gradient(90deg, #0284c7, #2563eb); }
-    .ad-btn.purple { background: linear-gradient(90deg, #7c3aed, #6d28d9); }
-    .ad-btn:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
-    .ads-counter { font-size: 12px; color: #94a3b8; margin-top: 6px; text-align: center; }
-    nav { display: flex; background: #1e293b; border-top: 1px solid #334155; }
-    nav button { flex: 1; padding: 14px 8px; background: none; border: none; color: #94a3b8; font-weight: 600; font-size: 14px; cursor: pointer; }
-    nav button.active { color: #fbbf24; border-top: 3px solid #fbbf24; }
-    .screen { display: none; flex: 1; flex-direction: column; overflow-y: auto; padding: 16px; }
-    .screen.active { display: flex; }
-    .card { background: #1e293b; padding: 18px; border-radius: 14px; margin-bottom: 16px; border: 1px solid #334155; }
-    input, select { width: 100%; padding: 12px; margin: 8px 0 14px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 15px; }
-    .withdraw-btn { width: 100%; padding: 14px; background: #fbbf24; color: #0f172a; border: none; border-radius: 10px; font-weight: 800; font-size: 16px; cursor: pointer; }
-    .toast { position: fixed; top: 65px; left: 50%; transform: translateX(-50%); background: #10b981; color: white; padding: 10px 18px; border-radius: 20px; font-weight: 600; font-size: 13px; display: none; z-index: 99; text-align: center; width: 88%; max-width: 330px; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+    :root {
+      --bg-sky: linear-gradient(180deg, #2b86de 0%, #74b9ff 45%, #feca57 100%);
+      --wood: #8e562e; --wood-dark: #5c3518; --border: #1e272e;
+      --gold: #ffdd59; --green: #0be881; --red: #ff3f34; --blue: #0fbcf9; --purple: #be2edd;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Trebuchet MS', sans-serif; user-select: none; }
+    body { background: var(--bg-sky); min-height: 100vh; color: #fff; overflow-x: hidden; padding-bottom: 82px; }
+    .top-bar { background: var(--wood-dark); border-bottom: 4px solid var(--border); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; box-shadow: 0 4px 0 rgba(0,0,0,0.35); }
+    .saldo-pill { background: #2f3640; border: 3px solid var(--border); border-radius: 14px; padding: 4px 10px; font-weight: 900; font-size: 13px; display: flex; align-items: center; gap: 5px; }
+    .btn-cartoon { background: var(--gold); color: #1e272e; border: 3px solid var(--border); border-radius: 12px; padding: 9px 10px; font-weight: 900; font-size: 12px; box-shadow: 0 4px 0 var(--border); cursor: pointer; text-transform: uppercase; }
+    .btn-cartoon:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--border); }
+    .btn-green { background: var(--green); } .btn-blue { background: var(--blue); } .btn-red { background: var(--red); color: #fff; } .btn-purple { background: var(--purple); color: #fff; }
+    .screen { display: none; padding: 12px; max-width: 480px; margin: 0 auto; }
+    .screen.active { display: block; }
+    .panel { background: rgba(47, 54, 64, 0.94); border: 4px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 12px; box-shadow: 0 6px 0 var(--border); }
+    h2, h3 { text-shadow: 2px 2px 0 var(--border); margin-bottom: 8px; }
+    .arena-table { background: radial-gradient(circle, #a36836 0%, #6b3e19 100%); border: 4px solid var(--border); border-radius: 20px; padding: 10px; box-shadow: inset 0 0 20px rgba(0,0,0,0.6), 0 6px 0 var(--border); }
+    .hero-hud { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.5); border: 3px solid var(--border); border-radius: 12px; padding: 6px 10px; margin-bottom: 8px; }
+    .hp-bar { width: 110px; height: 14px; background: #222; border: 2px solid #000; border-radius: 8px; overflow: hidden; }
+    .hp-fill { height: 100%; background: var(--green); transition: width 0.3s; }
+    .lanes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+    .lane-slot { aspect-ratio: 3/4; border: 3px dashed rgba(255,255,255,0.45); border-radius: 10px; background: rgba(0,0,0,0.28); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .t-Campos-Dorados { background: linear-gradient(180deg, #f9ca24, #f0932b); border-style: solid; border-color: #000; }
+    .t-Llanuras-Azules { background: linear-gradient(180deg, #48dbfb, #0abde3); border-style: solid; border-color: #000; }
+    .t-Tierras-de-Magma { background: linear-gradient(180deg, #ff6b6b, #ee5253); border-style: solid; border-color: #000; }
+    .t-Pantano-Oscuro { background: linear-gradient(180deg, #5f27cd, #341f97); border-style: solid; border-color: #000; }
+    .t-Tierras-Dulces { background: linear-gradient(180deg, #ff9ff3, #f368e0); border-style: solid; border-color: #000; }
+    .t-Tierras-Aridas { background: linear-gradient(180deg, #eccc68, #ffa502); border-style: solid; border-color: #000; }
+    .board-unit { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 3px; animation: idleBreathe 2s infinite ease-in-out; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .board-unit.floop-active { transform: rotate(90deg) scale(0.88); filter: drop-shadow(0 0 8px #ffdd59); }
+    .unit-art { width: 86%; height: 62%; object-fit: cover; border-radius: 8px; border: 2px solid #000; background: #1e272e; }
+    .unit-stats { background: #000; color: #fff; font-size: 10px; font-weight: 900; padding: 1px 4px; border-radius: 6px; width: 95%; text-align: center; }
+    @keyframes idleBreathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .comic-pop { position: fixed; top: 42%; left: 50%; transform: translate(-50%, -50%) scale(0); background: var(--gold); color: #000; border: 4px solid #000; padding: 10px 20px; font-size: 24px; font-weight: 900; border-radius: 16px; z-index: 200; box-shadow: 0 6px 0 #000; pointer-events: none; transition: transform 0.2s; }
+    .comic-pop.show { transform: translate(-50%, -50%) scale(1.1) rotate(-4deg); }
+    .hand-row { display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px; }
+    .card-mini { min-width: 84px; max-width: 84px; background: #2f3640; border: 3px solid #000; border-radius: 10px; padding: 4px; text-align: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 0 #000; }
+    .card-mini.selected { transform: translateY(-10px); border-color: var(--gold); }
+    .card-mini img { width: 100%; height: 64px; object-fit: cover; border-radius: 6px; background: #111; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .lider-card { background: linear-gradient(145deg, #f6e58d, #f9ca24); color: #000; border: 4px solid #000; border-radius: 14px; padding: 8px; text-align: center; box-shadow: 0 0 15px rgba(255, 221, 89, 0.85), 0 5px 0 #000; }
+    .input-box { width: 100%; padding: 10px; border-radius: 10px; border: 3px solid #000; margin-bottom: 8px; font-weight: bold; font-size: 13px; }
+    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--wood-dark); border-top: 4px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; z-index: 60; }
+    .nav-btn { background: none; border: none; color: #fff; font-weight: 900; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+    .nav-btn.active { color: var(--gold); transform: scale(1.06); }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
-  <header>
-    <div class="user-info" id="username">👤 Jugador</div>
-    <div style="font-size: 12px; color: #94a3b8;">Meta: 10,000 🪙 = $1.00</div>
-  </header>
+  <div id="comicPop" class="comic-pop">¡FLOOP!</div>
+  <div class="top-bar">
+    <div class="saldo-pill">🪙 <span id="uiSaldoJuego">0</span> <small style="color:#aaa">(Juego)</small></div>
+    <div class="saldo-pill" style="border-color:var(--green)">💵 <span id="uiSaldoRetiro">0</span> <small style="color:var(--green)">(Retiro)</small></div>
+    <button class="btn-cartoon btn-green" onclick="abrirPantalla('recarga')">+ Comprar</button>
+  </div>
 
-  <!-- PESTAÑA 1: MINAR -->
-  <div id="tab-mine" class="screen active">
-    <div class="balance-box">
-      <div class="balance-label">Tu Saldo Actual</div>
-      <div class="balance-amount" id="balance">0.00</div>
-      <div class="usd-equiv" id="usd-val">≈ $0.0000 USD</div>
+  <div id="scr-lider" class="screen">
+    <div class="panel" style="text-align:center">
+      <h2>👑 ¡Elige tu Monstruo Líder!</h2>
+      <p style="font-size:13px; margin-bottom:10px">Viene con <b>Aura Elemental Permanente</b> + <b>4 cartas comunes al azar</b> gratis.</p>
+      <div id="listaLideres" class="grid-2"></div>
+    </div>
+  </div>
+
+  <div id="scr-jugar" class="screen active">
+    <div id="boxBuscando" class="panel" style="display:none; border-color:var(--gold); text-align:center">
+      <h3 id="txtBuscando">⏳ Buscando rival conectado...</h3>
+      <p id="txtTimerReembolso" style="font-size:13px; color:var(--gold); margin-bottom:10px">Reembolso automático en: 60s</p>
+      <button class="btn-cartoon btn-red" onclick="cancelarBusqueda()">Cancelar y Probar Arena</button>
     </div>
 
-    <div class="main-area">
-      <div class="coin-btn" id="tap-btn">🪙</div>
-      <div class="energy-bar">
-        <div class="energy-text">
-          <span>⚡ Energía</span>
-          <span id="energy-label">100 / 100</span>
+    <div class="panel">
+      <h2>⚔️ Duelo PvP 1 vs 1</h2>
+      <p style="font-size:12px; color:#ddd; margin-bottom:8px">Ganador lleva <b>90%</b> · Reembolso automático a los <b>60s</b> si no hay rival.</p>
+      <div class="grid-3">
+        <button class="btn-cartoon" onclick="buscarPartida('pvp_1v1', 100)">100 🪙<br><small>Novato</small></button>
+        <button class="btn-cartoon" onclick="buscarPartida('pvp_1v1', 250)">250 🪙<br><small>Aprendiz</small></button>
+        <button class="btn-cartoon btn-blue" onclick="buscarPartida('pvp_1v1', 500)">500 🪙<br><small>Bronce</small></button>
+        <button class="btn-cartoon btn-blue" onclick="buscarPartida('pvp_1v1', 1000)">1,000 🪙<br><small>Plata</small></button>
+        <button class="btn-cartoon btn-green" onclick="buscarPartida('pvp_1v1', 5000)">5,000 🪙<br><small>Oro</small></button>
+        <button class="btn-cartoon btn-purple" onclick="buscarPartida('pvp_1v1', 10000)">10,000 🪙<br><small>Diamante</small></button>
+      </div>
+    </div>
+
+    <div class="panel" style="border-color:var(--gold)">
+      <h2>🔥 Mesa Relámpago (4 Jugadores)</h2>
+      <p style="font-size:12px; margin-bottom:8px">Entrada: <b>2,500 🪙 ($0.25)</b> · 2 rondas rápidas · Campeón gana <b>8,000 🪙 (80%)</b> · Reembolso a los <b>90s</b>.</p>
+      <button class="btn-cartoon btn-green" style="width:100%" onclick="buscarPartida('mesa_4', 2500)">Entrar a Mesa Rápida (2,500 🪙)</button>
+    </div>
+
+    <div class="panel" style="border-color:var(--purple)">
+      <h2>🏆 Torneo Semanal (Vie–Dom)</h2>
+      <p style="font-size:12px; margin-bottom:8px">60–500 jugadores · Entrada: <b>10,000 🪙 ($1.00)</b> · <b>30%</b> Campeón, <b>20%</b> Subcampeón + <b>Carta Exclusiva cada 2 semanas</b> (Reembolso si &lt;60).</p>
+      <button class="btn-cartoon btn-purple" style="width:100%" onclick="inscribirTorneo()">Inscribirse al Torneo (10,000 🪙)</button>
+    </div>
+  </div>
+
+  <div id="scr-arena" class="screen">
+    <div class="arena-table">
+      <div class="hero-hud">
+        <span>👹 Rival</span>
+        <div class="hp-bar"><div id="hpRivalBar" class="hp-fill" style="width:100%; background:var(--red)"></div></div>
+        <b id="hpRivalTxt">25 HP</b>
+      </div>
+      <div id="lanesRival" class="lanes-grid"></div>
+      <div style="text-align:center; font-size:11px; font-weight:900; color:var(--gold)">⚡ ENERGÍA: <span id="uiEnergia">3</span>/3 · TOCA TU CARTA EN MESA PARA GIRAR 90° (FLOOP)</div>
+      <div id="lanesMio" class="lanes-grid"></div>
+      <div class="hero-hud" style="margin-top:8px; margin-bottom:0">
+        <span id="uiLiderNombre">👑 Tu Líder</span>
+        <div class="hp-bar"><div id="hpMioBar" class="hp-fill" style="width:100%"></div></div>
+        <b id="hpMioTxt">25 HP</b>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:8px">
+      <button class="btn-cartoon btn-red" style="flex:1" onclick="ejecutarCombate()">⚔️ ¡ATACAR!</button>
+      <button class="btn-cartoon btn-blue" onclick="robarCartaTurno()">🃏 Robar (1 ⚡)</button>
+    </div>
+    <div id="manoJugador" class="hand-row"></div>
+  </div>
+
+  <div id="scr-mazo" class="screen">
+    <div class="panel">
+      <h2>🃏 Armado de Mazo (De 4 en 4)</h2>
+      <p style="font-size:12px; margin-bottom:8px"><b>Pila 1 (Mazo Activo):</b> <span id="countPila1">0</span> cartas · <b>Pila 2 (Reserva):</b> <span id="countPila2">0</span> cartas</p>
+      <button class="btn-cartoon btn-green" style="width:100%; margin-bottom:10px" onclick="autoArmar4en4()">⚡ Armar Automáticamente de 4 en 4</button>
+      <div id="gridColeccion" class="grid-3"></div>
+    </div>
+  </div>
+
+  <div id="scr-tienda" class="screen">
+    <div class="panel">
+      <h2>🎁 3 Sobres Aleatorios (156 Cartas)</h2>
+      <p style="font-size:11px; color:#ccc; margin-bottom:10px">Las 77 cartas supremas nunca salen aquí: son exclusivas del Torneo Semanal.</p>
+      <div class="grid-3">
+        <div style="background:#1e272e; border:3px solid #000; border-radius:12px; padding:8px; text-align:center">
+          <b>📦 Básico</b><br><small>3 Cartas</small><br><br>
+          <button class="btn-cartoon" style="width:100%; font-size:11px" onclick="abrirSobre(500, 3)">500 🪙</button>
         </div>
-        <div class="progress-bg">
-          <div class="progress-fill" id="energy-fill"></div>
+        <div style="background:#1e272e; border:3px solid var(--blue); border-radius:12px; padding:8px; text-align:center">
+          <b>💎 Súper</b><br><small>5 Cartas</small><br><br>
+          <button class="btn-cartoon btn-blue" style="width:100%; font-size:11px" onclick="abrirSobre(1200, 5)">1,200 🪙</button>
+        </div>
+        <div style="background:#1e272e; border:3px solid var(--gold); border-radius:12px; padding:8px; text-align:center">
+          <b>👑 Mítico</b><br><small>8 Cartas</small><br><br>
+          <button class="btn-cartoon btn-green" style="width:100%; font-size:11px" onclick="abrirSobre(2500, 8)">2,500 🪙</button>
         </div>
       </div>
-      <button onclick="switchTab('videos', document.getElementById('nav-videos'))" style="margin-top: 20px; background: linear-gradient(90deg, #10b981, #059669); color: white; border: none; padding: 13px 20px; border-radius: 12px; font-size: 15px; font-weight: 700; width: 90%; max-width: 310px; cursor: pointer;">🎬 Ir a Ver Videos (+1.5 🪙 c/u)</button>
-      <button id="share-btn" style="margin-top: 10px; background: #334155; color: #38bdf8; border: 1px solid #475569; padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; width: 90%; max-width: 310px; cursor: pointer;">📤 Compartir Juego con Amigos</button>
-      <a href="legal.html" target="_blank" style="margin-top: 12px; font-size: 12px; color: #38bdf8; text-decoration: underline;">Terms & Conditions · Privacy Policy</a>
+    </div>
+    <div class="panel">
+      <h2>📺 Ganar Monedas Gratis</h2>
+      <button class="btn-cartoon btn-green" style="width:100%; margin-bottom:8px" onclick="verAnuncioRecompensado()">▶️ Ver Video Recompensado (+150 🪙)</button>
+      <button class="btn-cartoon btn-blue" style="width:100%" onclick="abrirEncuestasCPX()">📋 Completar Encuesta CPX (+1,000 a 5,000 🪙)</button>
     </div>
   </div>
 
-  <!-- PESTAÑA 2: VIDEOS (3 PLATAFORMAS) -->
-  <div id="tab-videos" class="screen">
-    <div style="text-align: center; margin-bottom: 12px;">
-      <h3 style="color: #fbbf24; font-size: 18px;">Centro de Videos</h3>
-      <p style="font-size: 12px; color: #94a3b8;">Total acumulado: <b id="total-ads-header" style="color: #38bdf8;">0</b> / 6,000 videos</p>
-    </div>
-
-    <!-- Servidor 1: Monetag -->
-    <div class="ad-card">
-      <div class="ad-card-header">
-        <span class="ad-title">📺 Servidor 1 (Principal)</span>
-        <span class="ad-badge">+1.5 🪙</span>
+  <div id="scr-recarga" class="screen">
+    <div class="panel">
+      <h2>💳 Comprar Monedas (10,000 🪙 = $1.00)</h2>
+      <p style="font-size:12px; margin-bottom:10px">Acreditación automática en 5 segundos con <b>USDT (@CryptoBot)</b> o <b>Telegram Stars</b>.</p>
+      <div class="grid-2">
+        <button class="btn-cartoon" onclick="iniciarRecarga(1, 10000)">$1.00 USD<br><b>10,000 🪙</b></button>
+        <button class="btn-cartoon btn-blue" onclick="iniciarRecarga(2.5, 25000)">$2.50 USD<br><b>25,000 🪙</b></button>
+        <button class="btn-cartoon btn-green" onclick="iniciarRecarga(5, 50000)">$5.00 USD<br><b>50,000 🪙</b></button>
+        <button class="btn-cartoon btn-purple" onclick="iniciarRecarga(10, 100000)">$10.00 USD<br><b>100,000 🪙</b></button>
       </div>
-      <button class="ad-btn" id="btn-monetag" onclick="watchMonetag()">Ver Anuncio 1</button>
-      <div class="ads-counter" id="status-monetag">Tanda: 0 / 30</div>
     </div>
-
-    <!-- Servidor 2: AdsGram -->
-    <div class="ad-card">
-      <div class="ad-card-header">
-        <span class="ad-title">🎬 Servidor 2 (Rápido)</span>
-        <span class="ad-badge">+1.5 🪙</span>
+    <div class="panel" style="border-color:var(--green)">
+      <h2>💸 Retiro Semanal (USDT / TON)</h2>
+      <p style="font-size:12px; margin-bottom:8px">Mínimo: <b>10,000 🪙 ($1.00 USD)</b> ganados · Se procesan semanalmente tras auditoría.</p>
+      <input id="inpWallet" class="input-box" type="text" placeholder="Tu @usuario Telegram o Wallet TON/USDT" />
+      <input id="inpMontoRetiro" class="input-box" type="number" placeholder="Cantidad en monedas (mín. 10000)" />
+      <button class="btn-cartoon btn-green" style="width:100%" onclick="solicitarRetiroSemanal()">Solicitar Retiro Semanal</button>
+      <div style="margin-top:12px; border-top:2px solid #444; padding-top:8px">
+        <h3 style="font-size:13px; color:var(--gold)">📋 Mis Retiros</h3>
+        <div id="listaRetiros" style="font-size:12px; color:#ddd">Aún no has solicitado retiros.</div>
       </div>
-      <button class="ad-btn blue" id="btn-adsgram" onclick="watchAdsgram()">Ver Anuncio 2</button>
-      <div class="ads-counter" id="status-adsgram">Tanda: 0 / 30</div>
-    </div>
-
-    <!-- Servidor 3: RichAds -->
-    <div class="ad-card">
-      <div class="ad-card-header">
-        <span class="ad-title">🎥 Servidor 3 (Extra)</span>
-        <span class="ad-badge">+1.5 🪙</span>
-      </div>
-      <button class="ad-btn purple" id="btn-richads" onclick="watchRichads()">Ver Anuncio 3</button>
-      <div class="ads-counter" id="status-richads">Tanda: 0 / 30</div>
     </div>
   </div>
 
-  <!-- PESTAÑA 3: RETIRAR -->
-  <div id="tab-withdraw" class="screen">
-    <div class="card">
-      <h3 style="margin-bottom: 8px; color: #fbbf24;">Solicitar Pago</h3>
-      <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 14px;">Requisitos: <b>10,000 monedas ($1.00 USD)</b> y mínimo <b>6,000 anuncios vistos</b>. Pagos en menos de 24h.</p>
-      
-      <label style="font-size: 13px; color: #94a3b8;">Método de cobro:</label>
-      <select id="pay-method">
-        <option value="Binance Pay (ID / Correo)">Binance Pay (ID / Correo)</option>
-        <option value="USDT (Red BEP20)">USDT (Red BEP20)</option>
-        <option value="Pago Móvil (Venezuela)">Pago Móvil (Banco / Teléfono / CI)</option>
-      </select>
-
-      <label style="font-size: 13px; color: #94a3b8;">Datos de tu cuenta o billetera:</label>
-      <input type="text" id="wallet-input" placeholder="Ej: 123456789 o 0414-0000000 / V-12345678 / 0102">
-
-      <button class="withdraw-btn" id="submit-withdraw">Retirar $1.00 USD (10,000 🪙)</button>
-    </div>
-  </div>
-
-  <nav>
-    <button class="active" id="nav-mine" onclick="switchTab('mine', this)">⛏️ Minar</button>
-    <button id="nav-videos" onclick="switchTab('videos', this)">🎬 Videos</button>
-    <button id="nav-withdraw" onclick="switchTab('withdraw', this)">💸 Retirar</button>
+  <nav class="nav-bar">
+    <button class="nav-btn active" onclick="abrirPantalla('jugar', this)">⚔️<br>Jugar</button>
+    <button class="nav-btn" onclick="abrirPantalla('arena', this)">🏟️<br>Arena</button>
+    <button class="nav-btn" onclick="abrirPantalla('mazo', this)">🃏<br>Mazo</button>
+    <button class="nav-btn" onclick="abrirPantalla('tienda', this)">🎁<br>Sobres</button>
+    <button class="nav-btn" onclick="abrirPantalla('recarga', this)">💰<br>Billetera</button>
   </nav>
-
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_9AFPMvCly4lcWtCg412IQA_vTV8nm4_";
+    const CPX_APP_ID = "PENDIENTE_CORREO_CPX";
+    const RICHADS_ACTIVE = false;
 
-    // --- CONFIGURACIÓN DE TUS IDs ---
-    const ADSGRAM_BLOCK_ID = "65215"; // Ej: "1234"
-    const RICHADS_PUB_ID = "PON_AQUI_TU_ID_RICHADS";   // Tu Publisher ID de RichAds
-    const RICHADS_WIDGET_ID = "PON_AQUI_TU_WIDGET_ID"; // Tu Widget ID de RichAds
-    const REWARD_PER_AD = 1.5;
-    const MAX_BATCH = 30;
-    const COOLDOWN_MS = 4 * 60 * 60 * 1000; // 4 horas
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.expand(); tg.ready(); }
+    const userTg = tg?.initDataUnsafe?.user || { id: 999000111, username: "JugadorDemo" };
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Inicializar AdsGram y RichAds si tienen ID válido
-    let AdController = null;
-    if (window.Adsgram && ADSGRAM_BLOCK_ID !== "PON_AQUI_TU_ID_ADSGRAM") {
-      AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
-    }
-    let richAdsController = null;
-    if (window.TelegramAdsController && RICHADS_PUB_ID !== "PON_AQUI_TU_ID_RICHADS") {
-      richAdsController = new window.TelegramAdsController();
-      richAdsController.initialize({ pubId: RICHADS_PUB_ID, appId: RICHADS_WIDGET_ID });
-    }
-
-    const user = tg.initDataUnsafe?.user;
-    const userName = user ? (user.username ? '@' + user.username : user.first_name) : 'Invitado';
-    const userId = user ? user.id : '0000';
-    document.getElementById('username').innerText = '👤 ' + userName;
-
-    let coins = parseFloat(localStorage.getItem('coins_' + userId)) || 0;
-    let energy = parseInt(localStorage.getItem('energy_' + userId)) || 100;
-    let adsWatched = parseInt(localStorage.getItem('ads_' + userId)) || 0;
-    const maxEnergy = 100;
-
-    // Estado por cada red
-    let netState = {
-      monetag: { batch: parseInt(localStorage.getItem('b_mon_' + userId)) || 0, unlock: parseInt(localStorage.getItem('u_mon_' + userId)) || 0 },
-      adsgram: { batch: parseInt(localStorage.getItem('b_ads_' + userId)) || 0, unlock: parseInt(localStorage.getItem('u_ads_' + userId)) || 0 },
-      richads: { batch: parseInt(localStorage.getItem('b_ric_' + userId)) || 0, unlock: parseInt(localStorage.getItem('u_ric_' + userId)) || 0 }
+    let estado = {
+      monedasJuego: 1000, monedasRetiro: 0, lider: null, inventario: [], mazoActivo: [],
+      hpMio: 25, hpRival: 25, energia: 3, carrilesMios: [null, null, null, null],
+      carrilesRival: [null, null, null, null], mano: [], cartaSeleccionada: null, timerBusqueda: null,
+      historialRetiros: []
     };
 
-    function saveAll() {
-      localStorage.setItem('coins_' + userId, coins);
-      localStorage.setItem('energy_' + userId, energy);
-      localStorage.setItem('ads_' + userId, adsWatched);
-      localStorage.setItem('b_mon_' + userId, netState.monetag.batch);
-      localStorage.setItem('u_mon_' + userId, netState.monetag.unlock);
-      localStorage.setItem('b_ads_' + userId, netState.adsgram.batch);
-      localStorage.setItem('u_ads_' + userId, netState.adsgram.unlock);
-      localStorage.setItem('b_ric_' + userId, netState.richads.batch);
-      localStorage.setItem('u_ric_' + userId, netState.richads.unlock);
-    }
-
-    function updateNetUI(netKey, btnId, statusId, labelText) {
-      const now = Date.now();
-      const st = netState[netKey];
-      const btn = document.getElementById(btnId);
-      const lbl = document.getElementById(statusId);
-
-      if (st.unlock > 0 && now >= st.unlock) {
-        st.batch = 0;
-        st.unlock = 0;
-        saveAll();
-      }
-
-      if (st.batch >= MAX_BATCH && st.unlock > now) {
-        const diff = st.unlock - now;
-        const hrs = Math.floor(diff / 3600000);
-        const mins = Math.floor((diff % 3600000) / 60000);
-        btn.disabled = true;
-        btn.innerText = `⏳ Espera ${hrs}h ${mins}m`;
-        lbl.innerText = `Tanda completa (30 / 30)`;
+    async function iniciarApp() {
+      renderLideres();
+      const { data } = await db.from("jugadores").select("*").eq("telegram_id", userTg.id).single();
+      if (!data) {
+        await db.from("jugadores").insert({ telegram_id: userTg.id, username: userTg.username || "Player" });
+        abrirPantalla("lider");
       } else {
-        btn.disabled = false;
-        btn.innerText = labelText;
-        lbl.innerText = `Tanda actual: ${st.batch} / ${MAX_BATCH}`;
+        estado.monedasJuego = data.monedas_juego;
+        estado.monedasRetiro = data.monedas_retirables;
+        estado.lider = window.TODAS_LAS_CARTAS.find(c => c.id === data.lider_id) || null;
+        if (!estado.lider) abrirPantalla("lider");
       }
+      await cargarHistorialRetiros();
+      actualizarUI();
     }
 
-    function updateUI() {
-      document.getElementById('balance').innerText = coins.toFixed(2);
-      document.getElementById('usd-val').innerText = '≈ $' + (coins / 10000).toFixed(4) + ' USD';
-      document.getElementById('energy-label').innerText = energy + ' / ' + maxEnergy;
-      document.getElementById('energy-fill').style.width = (energy / maxEnergy * 100) + '%';
-      document.getElementById('total-ads-header').innerText = adsWatched;
-
-      updateNetUI('monetag', 'btn-monetag', 'status-monetag', 'Ver Anuncio 1 (+1.5 🪙)');
-      updateNetUI('adsgram', 'btn-adsgram', 'status-adsgram', 'Ver Anuncio 2 (+1.5 🪙)');
-      updateNetUI('richads', 'btn-richads', 'status-richads', 'Ver Anuncio 3 (+1.5 🪙)');
-      saveAll();
+    function actualizarUI() {
+      document.getElementById("uiSaldoJuego").innerText = estado.monedasJuego.toLocaleString();
+      document.getElementById("uiSaldoRetiro").innerText = estado.monedasRetiro.toLocaleString();
+      document.getElementById("hpMioTxt").innerText = `${estado.hpMio} HP`;
+      document.getElementById("hpRivalTxt").innerText = `${estado.hpRival} HP`;
+      document.getElementById("hpMioBar").style.width = `${(estado.hpMio / 25) * 100}%`;
+      document.getElementById("hpRivalBar").style.width = `${(estado.hpRival / 25) * 100}%`;
+      document.getElementById("uiEnergia").innerText = estado.energia;
+      if (estado.lider) document.getElementById("uiLiderNombre").innerText = `👑 ${estado.lider.nombre}`;
+      renderTablero(); renderMano(); renderRetiros();
     }
 
-    function showToast(msg, color = '#10b981') {
-      const t = document.getElementById('toast');
-      t.innerText = msg;
-      t.style.background = color;
-      t.style.display = 'block';
-      setTimeout(() => t.style.display = 'none', 2800);
+    function abrirPantalla(nombre, btn) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(`scr-${nombre}`).classList.add("active");
+      if (btn) {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      if (nombre === "mazo") renderColeccion();
+      if (nombre === "recarga") cargarHistorialRetiros();
     }
 
-    function switchTab(tab, btn) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + tab).classList.add('active');
-      btn.classList.add('active');
-      updateUI();
+    function mostrarComic(texto) {
+      const el = document.getElementById("comicPop");
+      el.innerText = texto; el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 850);
     }
 
-    function rewardUser(netKey) {
-      coins += REWARD_PER_AD;
-      adsWatched++;
-      netState[netKey].batch++;
-      if (netState[netKey].batch >= MAX_BATCH) {
-        netState[netKey].unlock = Date.now() + COOLDOWN_MS;
-      }
-      updateUI();
-      showToast(`¡Ganaste +${REWARD_PER_AD} 🪙!`);
+    function renderLideres() {
+      const lideres = window.TODAS_LAS_CARTAS.filter(c => c.origen === "lider");
+      document.getElementById("listaLideres").innerHTML = lideres.map(l => `
+        <div class="lider-card">
+          <img src="${l.img}" style="width:100%; height:90px; object-fit:cover; border-radius:8px; border:2px solid #000" onerror="this.src='https://placehold.co{encodeURIComponent(l.nombre)}'"/>
+          <div style="font-weight:900; font-size:13px; margin:4px 0">${l.nombre}</div>
+          <div style="font-size:10px; margin-bottom:6px">${l.pasiva}</div>
+          <button class="btn-cartoon btn-green" style="width:100%; font-size:11px" onclick="elegirLider(${l.id})">Elegir</button>
+        </div>`).join("");
     }
 
-    // --- BOTÓN 1: MONETAG ---
-    function watchMonetag() {
-      if (typeof show_12474429 === 'function') {
-        show_12474429().then(() => rewardUser('monetag')).catch(() => showToast('Anuncio cerrado antes de terminar', '#ef4444'));
-      } else {
-        showToast('Cargando Servidor 1, intenta en unos segundos...', '#f59e0b');
-      }
+    async function elegirLider(id) {
+      estado.lider = window.TODAS_LAS_CARTAS.find(c => c.id === id);
+      const comunes = window.TODAS_LAS_CARTAS.filter(c => c.origen === "sobre" && c.coste === 1);
+      const regalo4 = Array.from({ length: 4 }, () => comunes[Math.floor(Math.random() * comunes.length)].id);
+      estado.inventario = [id, ...regalo4];
+      estado.mazoActivo = [...estado.inventario];
+      await db.from("jugadores").update({ lider_id: id, mazo_activo: estado.mazoActivo }).eq("telegram_id", userTg.id);
+      mostrarComic("¡LÍDER ELEGIDO!"); abrirPantalla("jugar"); actualizarUI();
     }
 
-    // --- BOTÓN 2: ADSGRAM ---
-    function watchAdsgram() {
-      if (AdController) {
-        AdController.show().then(() => rewardUser('adsgram')).catch(() => showToast('No hay anuncios disponibles ahora en Servidor 2', '#ef4444'));
-      } else {
-        showToast('Servidor 2 en mantenimiento (Falta Block ID)', '#f59e0b');
-      }
+    function iniciarDueloDemo() {
+      estado.hpMio = 25; estado.hpRival = 25; estado.energia = 3;
+      estado.carrilesMios = [null, null, null, null];
+      const pool = window.TODAS_LAS_CARTAS.filter(c => c.origen === "sobre" && c.tipo === "Criatura");
+      estado.carrilesRival = [{ ...pool[0], floop: false }, null, { ...pool[1], floop: false }, null];
+      estado.mano = [estado.lider || window.TODAS_LAS_CARTAS[0], pool[2], pool[3], pool[4]];
+      actualizarUI();
     }
 
-    // --- BOTÓN 3: RICHADS ---
-    function watchRichads() {
-      if (richAdsController) {
-        richAdsController.triggerInterstitialVideo().then(() => rewardUser('richads')).catch(() => showToast('No hay anuncios disponibles ahora en Servidor 3', '#ef4444'));
-      } else {
-        showToast('Servidor 3 en mantenimiento (Falta Widget ID)', '#f59e0b');
-      }
+    function renderTablero() {
+      const renderSlots = (arr, esMio) => arr.map((u, idx) => {
+        if (!u) return `<div class="lane-slot" onclick="${esMio ? `colocarEnCarril(${idx})` : ''}"><span style="font-size:18px; opacity:0.5">${esMio ? '+' : '·'}</span></div>`;
+        const tClass = "t-" + u.terreno.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
+        return `<div class="lane-slot ${tClass}" onclick="${esMio ? `activarFloop(${idx})` : ''}">
+          <div class="board-unit ${u.floop ? 'floop-active' : ''}">
+            <img class="unit-art" src="${u.img}" onerror="this.src='https://placehold.co'"/>
+            <div class="unit-stats">⚔️${u.atk} ❤️${u.def}</div>
+          </div></div>`;
+      }).join("");
+      document.getElementById("lanesRival").innerHTML = renderSlots(estado.carrilesRival, false);
+      document.getElementById("lanesMio").innerHTML = renderSlots(estado.carrilesMios, true);
     }
 
-    // --- MINADO POR TOQUE (0.01) ---
-    document.getElementById('tap-btn').addEventListener('click', () => {
-      if (energy > 0) {
-        coins += 0.01;
-        energy--;
-        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-        updateUI();
-      } else {
-        showToast('⚡ Sin energía. ¡Mira videos para seguir ganando!', '#f59e0b');
-      }
-    });
+    function renderMano() {
+      document.getElementById("manoJugador").innerHTML = estado.mano.map((c, idx) => `
+        <div class="card-mini ${estado.cartaSeleccionada === idx ? 'selected' : ''}" onclick="seleccionarCartaMano(${idx})">
+          <div style="font-size:10px; font-weight:900; color:var(--gold)">⚡${c.coste}</div>
+          <img src="${c.img}" onerror="this.src='https://placehold.co'"/>
+          <div style="font-size:10px; font-weight:bold; white-space:nowrap; overflow:hidden">${c.nombre}</div>
+          <div style="font-size:10px">⚔️${c.atk} ❤️${c.def}</div>
+        </div>`).join("");
+    }
 
-    // Recarga de energía cada 3 segundos
-    setInterval(() => {
-      if (energy < maxEnergy) {
-        energy++;
-        updateUI();
-      }
-    }, 3000);
+    function seleccionarCartaMano(idx) { estado.cartaSeleccionada = (estado.cartaSeleccionada === idx) ? null : idx; renderMano(); }
 
-    // Actualizar relojes cada minuto
-    setInterval(updateUI, 60000);
+    function colocarEnCarril(slotIdx) {
+      if (estado.cartaSeleccionada === null) return alert("Toca primero una carta de tu mano abajo.");
+      const carta = estado.mano[estado.cartaSeleccionada];
+      if (estado.energia < carta.coste) return alert("No tienes suficiente energía ⚡");
+      estado.energia -= carta.coste; estado.carrilesMios[slotIdx] = { ...carta, floop: false };
+      estado.mano.splice(estado.cartaSeleccionada, 1); estado.cartaSeleccionada = null;
+      mostrarComic("¡INVOCADO!"); actualizarUI();
+    }
 
-    // Compartir juego
-        document.getElementById('share-btn').addEventListener('click', () => {
-      const shareText = encodeURIComponent('⛏️ ¡Gana monedas minando y viendo videos en CriptoMinero Play!');
-      const botUrl = 'https://' + 't.me/CriptoMinero5678_bot';
-      tg.openTelegramLink('https://' + 't.me/share/url?url=' + botUrl + '&text=' + shareText);
-    });
+    function activarFloop(slotIdx) {
+      const u = estado.carrilesMios[slotIdx];
+      if (!u || u.floop) return;
+      u.floop = true; u.atk += 2; mostrarComic("¡FLOOP 90°!"); actualizarUI();
+    }
 
-    // --- SOLICITAR RETIRO ---
-    document.getElementById('submit-withdraw').addEventListener('click', () => {
-      const method = document.getElementById('pay-method').value;
-      const wallet = document.getElementById('wallet-input').value.trim();
+    function robarCartaTurno() {
+      if (estado.energia < 1) return alert("Necesitas 1 ⚡");
+      estado.energia -= 1;
+      const pool = window.TODAS_LAS_CARTAS.filter(c => c.origen === "sobre");
+      estado.mano.push(pool[Math.floor(Math.random() * pool.length)]); actualizarUI();
+    }
 
-      if (coins < 10000) {
-        return showToast(`Te faltan ${(10000 - coins).toFixed(2)} monedas para retirar`, '#ef4444');
-      }
-      if (adsWatched < 6000) {
-        return showToast(`Necesitas mínimo 6,000 videos vistos (Llevas ${adsWatched})`, '#ef4444');
-      }
-      if (!wallet) {
-        return showToast('Escribe los datos de tu cuenta o billetera', '#ef4444');
-      }
-
-      const payload = JSON.stringify({
-        action: 'withdraw',
-        user: userName,
-        userId: userId,
-        amount: '$1.00 USD (10,000 monedas)',
-        ads: adsWatched,
-        method: method,
-        wallet: wallet
+    function ejecutarCombate() {
+      let danoTotal = 0;
+      estado.carrilesMios.forEach((m, i) => {
+        if (!m) return;
+        const r = estado.carrilesRival[i];
+        const bonusLider = (estado.lider?.elemento === "Fuego" && m.terreno === "Tierras de Magma") ? 1 : 0;
+        const atkFinal = m.atk + bonusLider;
+        if (r) { r.def -= atkFinal; if (r.def <= 0) estado.carrilesRival[i] = null; }
+        else { danoTotal += atkFinal; }
       });
+      estado.hpRival = Math.max(0, estado.hpRival - danoTotal); estado.energia = 3;
+      estado.carrilesMios.forEach(m => { if (m) m.floop = false; });
+      mostrarComic(danoTotal > 0 ? `¡-${danoTotal} HP!` : "¡CHOQUE!");
+      if (estado.hpRival === 0) alert("🏆 ¡Victoria en la Arena!");
+      actualizarUI();
+    }
 
-      coins -= 10000;
-      updateUI();
-      showToast('✅ Solicitud enviada. Recibirás tu pago en < 24h.');
-      tg.sendData(payload);
-    });
+    async function buscarPartida(modo, apuesta) {
+      if (estado.monedasJuego < apuesta) return alert("No tienes suficientes monedas. Usa '+ Comprar' o mira un video gratis.");
+      estado.monedasJuego -= apuesta; actualizarUI();
+      let restante = modo === "pvp_1v1" ? 60 : 90;
+      document.getElementById("boxBuscando").style.display = "block";
+      document.getElementById("txtBuscando").innerText = modo === "pvp_1v1" ? `⏳ Buscando rival (${apuesta} 🪙)...` : "⏳ Esperando 4 jugadores (2,500 🪙)...";
+      clearInterval(estado.timerBusqueda);
+      estado.timerBusqueda = setInterval(() => {
+        restante--;
+        document.getElementById("txtTimerReembolso").innerText = `Reembolso automático si no se llena en: ${restante}s`;
+        if (restante <= 0) {
+          clearInterval(estado.timerBusqueda); estado.monedasJuego += apuesta;
+          document.getElementById("boxBuscando").style.display = "none"; actualizarUI();
+          alert("✅ No hubo rivales conectados a tiempo. Tus monedas fueron reembolsadas al 100%.");
+        }
+      }, 1000);
+    }
 
-    updateUI();
+    function cancelarBusqueda() {
+      clearInterval(estado.timerBusqueda); document.getElementById("boxBuscando").style.display = "none";
+      iniciarDueloDemo(); abrirPantalla("arena");
+    }
+
+    function inscribirTorneo() {
+      if (estado.monedasJuego < 10000) return alert("El Torneo Semanal cuesta 10,000 🪙 ($1.00 USD).");
+      estado.monedasJuego -= 10000; actualizarUI();
+      alert("✅ Inscrito en el Torneo Semanal. Si el viernes hay menos de 60 jugadores, recibirás reembolso automático de tus 10,000 🪙.");
+    } 
+
+    function autoArmar4en4() {
+      const propias = window.TODAS_LAS_CARTAS.filter(c => estado.inventario.includes(c.id));
+      estado.mazoActivo = propias.slice(0, 12).map(c => c.id); mostrarComic("¡MAZO 4 EN 4!"); renderColeccion();
+    }
+
+    function renderColeccion() {
+      const propias = window.TODAS_LAS_CARTAS.filter(c => estado.inventario.includes(c.id));
+      document.getElementById("countPila1").innerText = estado.mazoActivo.length;
+      document.getElementById("countPila2").innerText = Math.max(0, propias.length - estado.mazoActivo.length);
+      document.getElementById("gridColeccion").innerHTML = propias.map(c => `
+        <div class="card-mini" style="max-width:100%">
+          <img src="${c.img}" onerror="this.src='https://placehold.co'"/>
+          <div style="font-size:10px; font-weight:bold">${c.nombre}</div>
+          <small style="color:var(--gold)">${c.origen === 'torneo' ? '🏆 Torneo' : '📦 Sobre'}</small>
+        </div>`).join("");
+    }
+
+    function abrirSobre(costo, cantidad) {
+      if (estado.monedasJuego < costo) return alert("Monedas insuficientes.");
+      estado.monedasJuego -= costo;
+      const poolTienda = window.TODAS_LAS_CARTAS.filter(c => c.origen === "sobre");
+      const nuevas = [];
+      for (let i = 0; i < cantidad; i++) {
+        const elegida = poolTienda[Math.floor(Math.random() * poolTienda.length)];
+        estado.inventario.push(elegida.id); nuevas.push(elegida.nombre);
+      }
+      mostrarComic("¡SOBRE ABIERTO!"); actualizarUI();
+      alert("🎉 Obtuviste:\n• " + nuevas.join("\n• "));
+    }
+
+    const AdController = window.Adsgram ? window.Adsgram.init({ blockId: "65215" }) : null;
+
+    function verAnuncioRecompensado() {
+      if (AdController) {
+        AdController.show().then(() => { estado.monedasRetiro += 150; mostrarComic("+150 🪙!"); actualizarUI(); })
+        .catch(() => { if (typeof show_12474429 === "function") show_12474429().then(() => { estado.monedasRetiro += 150; mostrarComic("+150 🪙!"); actualizarUI(); }); });
+      } else if (typeof show_12474429 === "function") {
+        show_12474429().then(() => { estado.monedasRetiro += 150; mostrarComic("+150 🪙!"); actualizarUI(); });
+      } else { estado.monedasRetiro += 150; mostrarComic("+150 🪙!"); actualizarUI(); }
+    }
+
+    function abrirEncuestasCPX() {
+      if (CPX_APP_ID === "PENDIENTE_CORREO_CPX") return alert("Las encuestas CPX se activarán apenas nos respondan tu correo de verificación.");
+      window.open(`https://cpx-research.com{CPX_APP_ID}&ext_user_id=${userTg.id}`, "_blank");
+    }
+
+    function iniciarRecarga(usd, monedas) {
+      alert(`Generando factura automática por $${usd} USD (${monedas.toLocaleString()} 🪙) vía @CryptoBot / Telegram Stars.`);
+    }
+
+    async function cargarHistorialRetiros() {
+      const { data } = await db.from("retiros_semanales").select("*").eq("telegram_id", userTg.id).order("creado_en", { ascending: false }).limit(5);
+      if (data) estado.historialRetiros = data;
+      renderRetiros();
+    }
+
+    function renderRetiros() {
+      const box = document.getElementById("listaRetiros");
+      if (!estado.historialRetiros.length) { box.innerHTML = "Aún no has solicitado retiros."; return; }
+      box.innerHTML = estado.historialRetiros.map(r => {
+        const esPagado = r.estado === "pagado";
+        const badge = esPagado
+          ? `<span style="background:var(--green); color:#000; padding:2px 6px; border-radius:6px; font-weight:900">✅ REALIZADO</span>`
+          : `<span style="background:var(--gold); color:#000; padding:2px 6px; border-radius:6px; font-weight:900">⏳ PENDIENTE</span>`;
+        return `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #333">
+          <span><b>$${Number(r.monto_usd).toFixed(2)} USD</b> (${Number(r.monedas_retiradas).toLocaleString()} 🪙)</span>${badge}</div>`;
+      }).join("");
+    }
+
+    async function solicitarRetiroSemanal() {
+      const wallet = document.getElementById("inpWallet").value.trim();
+      const monto = parseInt(document.getElementById("inpMontoRetiro").value, 10);
+      if (!wallet) return alert("Escribe tu @usuario de Telegram o dirección USDT/TON.");
+      if (!monto || monto < 10000) return alert("El retiro mínimo semanal es de 10,000 🪙 ($1.00 USD).");
+      if (monto > estado.monedasRetiro) return alert("No tienes suficientes monedas retirables ganadas.");
+      estado.monedasRetiro -= monto;
+      const usd = (monto / 10000).toFixed(2);
+      estado.historialRetiros.unshift({ monto_usd: usd, monedas_retiradas: monto, estado: "pendiente" });
+      await db.from("retiros_semanales").insert({ telegram_id: userTg.id, monedas_retiradas: monto, monto_usd: usd, billetera_destino: wallet, estado: "pendiente" });
+      actualizarUI();
+      alert("✅ Solicitud registrada en estado PENDIENTE. Pasará a REALIZADO en el pago semanal.");
+    }
+
+    iniciarApp();
   </script>
 </body>
 </html>
