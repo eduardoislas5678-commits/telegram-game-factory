@@ -284,3 +284,384 @@
     <button class="nav-btn" onclick="abrirPantalla('tienda', this)">🎁<br>Sobres</button>
     <button class="nav-btn" onclick="abrirPantalla('recarga', this)">💰<br>Billetera</button>
   </nav>
+  <script>
+    const SUPABASE_URL = "https://hxukzpvfqzffamcpaubf.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_9AFPMvCly4lcWtCg412IQA_vTV8nm4_";
+    const RICHADS_ACTIVE = false;
+    const CPX_APP_ID = "PENDIENTE_CORREO_CPX";
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.expand(); tg.ready(); }
+    const userTg = tg?.initDataUnsafe?.user || { id: 999000111, username: "JugadorDemo" };
+    let db = null;
+
+    let estado = {
+      monedasJuego: 1000, monedasRetiro: 0, lider: null, inventario: [], mazoActivo: [],
+      hpMio: 25, hpRival: 25, energia: 3, carrilesMios: [null, null, null, null],
+      carrilesRival: [null, null, null, null], mano: [], cartaSeleccionada: null, timerBusqueda: null,
+      historialRetiros: []
+    };
+
+    function obtenerCupoPum() {
+      const hoy = new Date().toISOString().slice(0, 10);
+      let reg = JSON.parse(localStorage.getItem("cupo_pum_diario") || "null");
+      if (!reg || reg.fecha !== hoy) {
+        reg = { fecha: hoy, toques: 0, acumulado: 0 };
+        localStorage.setItem("cupo_pum_diario", JSON.stringify(reg));
+      }
+      return reg;
+    }
+
+    function actualizarTextoPum() {
+      const el = document.getElementById("txtCupoPum");
+      if (!el) return;
+      const reg = obtenerCupoPum();
+      const disp = Math.max(0, 100 - reg.toques);
+      el.innerText = disp > 0
+        ? `Hoy: ${disp} / 100 toques (${reg.acumulado} / 10 🪙 · $0.001)`
+        : `✅ Completado hoy: 10 / 10 🪙 ($0.001 USD)`;
+    }
+
+    function tocarPum() {
+      const reg = obtenerCupoPum();
+      if (reg.toques >= 100) {
+        return alert("🛑 Ya completaste tus 100 toques PUM de hoy (10 🪙 = $0.001 USD). Vuelve mañana.");
+      }
+      reg.toques += 1;
+      reg.acumulado = Number((reg.toques * 0.1).toFixed(1));
+      if (reg.toques % 10 === 0) {
+        estado.monedasRetiro += 1;
+        mostrarComic("+1 🪙 PUM!");
+      } else {
+        mostrarComic(`💥 PUM ${reg.toques}/100`);
+      }
+      localStorage.setItem("cupo_pum_diario", JSON.stringify(reg));
+      actualizarUI();
+    }
+
+    function obtenerCupoRed(red) {
+      const ahora = Date.now();
+      const CUATRO_HORAS = 4 * 60 * 60 * 1000;
+      const key = `cupo_red_${red}`;
+      let reg = JSON.parse(localStorage.getItem(key) || "null");
+      if (!reg || (ahora - reg.inicio) >= CUATRO_HORAS) {
+        reg = { usados: 0, inicio: ahora };
+        localStorage.setItem(key, JSON.stringify(reg));
+      }
+      return reg;
+    }
+
+    function actualizarContadoresRedes() {
+      const config = [
+        { red: "monetag", elId: "txtCupoMonetag", nombre: "Monetag" },
+        { red: "adsgram", elId: "txtCupoAdsgram", nombre: "AdsGram" },
+        { red: "richads", elId: "txtCupoRichads", nombre: "RichAds" }
+      ];
+      config.forEach(item => {
+        const el = document.getElementById(item.elId);
+        if (!el) return;
+        const reg = obtenerCupoRed(item.red);
+        const disp = Math.max(0, 30 - reg.usados);
+        const mins = Math.max(1, Math.ceil(((reg.inicio + 4 * 60 * 60 * 1000) - Date.now()) / 60000));
+        el.innerText = disp > 0
+          ? `${item.nombre}: ${disp} / 30 disponibles (reinicio en ${mins} min)`
+          : `🛑 ${item.nombre}: 0 / 30 (próximos 30 en ${mins} min)`;
+      });
+    }
+
+    async function iniciarApp() {
+      if (window.supabase) db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      renderLideres();
+      if (db) {
+        try {
+          const { data } = await db.from("jugadores").select("*").eq("telegram_id", userTg.id).single();
+          if (!data) {
+            await db.from("jugadores").insert({ telegram_id: userTg.id, username: userTg.username || "Player" });
+            abrirPantalla("lider");
+          } else {
+            estado.monedasJuego = data.monedas_juego;
+            estado.monedasRetiro = data.monedas_retirables;
+            estado.mazoActivo = Array.isArray(data.mazo_activo) ? data.mazo_activo : [];
+            estado.inventario = [...estado.mazoActivo];
+            estado.lider = (window.TODAS_LAS_CARTAS || []).find(c => c.id === data.lider_id) || null;
+            if (!estado.lider) abrirPantalla("lider");
+          }
+          await cargarHistorialRetiros();
+        } catch (e) { abrirPantalla("lider"); }
+      } else { abrirPantalla("lider"); }
+      actualizarUI();
+    }
+
+    function actualizarUI() {
+      document.getElementById("uiSaldoJuego").innerText = estado.monedasJuego.toLocaleString();
+      document.getElementById("uiSaldoRetiro").innerText = estado.monedasRetiro.toLocaleString();
+      document.getElementById("hpMioTxt").innerText = `${estado.hpMio} HP`;
+      document.getElementById("hpRivalTxt").innerText = `${estado.hpRival} HP`;
+      document.getElementById("hpMioBar").style.width = `${(estado.hpMio / 25) * 100}%`;
+      document.getElementById("hpRivalBar").style.width = `${(estado.hpRival / 25) * 100}%`;
+      document.getElementById("uiEnergia").innerText = estado.energia;
+      if (estado.lider) document.getElementById("uiLiderNombre").innerText = `👑 ${estado.lider.nombre}`;
+      actualizarTextoPum();
+      actualizarContadoresRedes();
+      renderTablero(); renderMano(); renderRetiros();
+    }
+
+    function abrirPantalla(nombre, btn) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById(`scr-${nombre}`);
+      if (target) target.classList.add("active");
+      if (btn) {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      if (nombre === "arena" && estado.mano.length === 0) iniciarDueloDemo();
+      if (nombre === "mazo") renderColeccion();
+      if (nombre === "tienda") actualizarContadoresRedes();
+      if (nombre === "recarga") cargarHistorialRetiros();
+    }
+
+    function mostrarComic(texto) {
+      const el = document.getElementById("comicPop");
+      el.innerText = texto; el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 850);
+    }
+
+    function renderLideres() {
+      const lideres = (window.TODAS_LAS_CARTAS || []).filter(c => c.origen === "lider");
+      document.getElementById("listaLideres").innerHTML = lideres.map(l => `
+        <div class="lider-card">
+          <img src="${l.img}" style="width:100%; height:90px; object-fit:cover; border-radius:8px; border:2px solid #000" onerror="this.src='https://placehold.co{encodeURIComponent(l.nombre)}'"/>
+          <div style="font-weight:900; font-size:13px; margin:4px 0">${l.nombre}</div>
+          <div style="font-size:10px; margin-bottom:6px">${l.pasiva}</div>
+          <button class="btn-wacky btn-green" style="width:100%; font-size:11px" onclick="elegirLider(${l.id})">Elegir</button>
+        </div>`).join("");
+    }
+
+    async function elegirLider(id) {
+      const lista = window.TODAS_LAS_CARTAS || [];
+      estado.lider = lista.find(c => c.id === id);
+      const comunes = lista.filter(c => c.origen === "sobre" && c.coste === 1);
+      const regalo15 = Array.from({ length: 15 }, () => comunes[Math.floor(Math.random() * comunes.length)].id);
+      estado.inventario = [id, ...regalo15];
+      estado.mazoActivo = [...estado.inventario];
+      if (db) await db.from("jugadores").update({ lider_id: id, mazo_activo: estado.mazoActivo }).eq("telegram_id", userTg.id);
+      mostrarComic("¡+16 CARTAS LISTAS!");
+      abrirPantalla("jugar");
+      actualizarUI();
+    }
+
+    function iniciarDueloDemo() {
+      const lista = window.TODAS_LAS_CARTAS || [];
+      estado.hpMio = 25; estado.hpRival = 25; estado.energia = 3;
+      estado.carrilesMios = [null, null, null, null];
+      const pool = lista.filter(c => c.origen === "sobre" && c.tipo === "Criatura");
+      estado.carrilesRival = [{ ...pool[0], floop: false }, null, { ...pool[1], floop: false }, null];
+      const miMazo = estado.mazoActivo.map(cid => lista.find(c => c.id === cid)).filter(Boolean);
+      estado.mano = miMazo.length >= 4 ? miMazo.slice(0, 4) : [estado.lider || lista[0], pool[2], pool[3], pool[4]];
+      actualizarUI();
+    }
+
+    function renderTablero() {
+      const renderSlots = (arr, esMio) => arr.map((u, idx) => {
+        if (!u) return `<div class="lane-slot" onclick="${esMio ? `colocarEnCarril(${idx})` : ''}"><span style="font-size:18px; opacity:0.5">${esMio ? '+' : '·'}</span></div>`;
+        const tClass = "t-" + u.terreno.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
+        return `<div class="lane-slot ${tClass}" onclick="${esMio ? `activarFloop(${idx})` : ''}">
+          <div class="board-unit ${u.floop ? 'floop-active' : ''}">
+            <img class="unit-art" src="${u.img}" onerror="this.src='https://placehold.co'"/>
+            <div class="unit-stats">⚔️${u.atk} ❤️${u.def}</div>
+          </div></div>`;
+      }).join("");
+      document.getElementById("lanesRival").innerHTML = renderSlots(estado.carrilesRival, false);
+      document.getElementById("lanesMio").innerHTML = renderSlots(estado.carrilesMios, true);
+    }
+
+    function renderMano() {
+      document.getElementById("manoJugador").innerHTML = estado.mano.map((c, idx) => `
+        <div class="card-mini ${estado.cartaSeleccionada === idx ? 'selected' : ''}" onclick="seleccionarCartaMano(${idx})">
+          <div style="font-size:10px; font-weight:900; color:var(--gold)">⚡${c.coste}</div>
+          <img src="${c.img}" onerror="this.src='https://placehold.co'"/>
+          <div style="font-size:10px; font-weight:bold; white-space:nowrap; overflow:hidden">${c.nombre}</div>
+          <div style="font-size:10px">⚔️${c.atk} ❤️${c.def}</div>
+        </div>`).join("");
+    }
+
+    function seleccionarCartaMano(idx) { estado.cartaSeleccionada = (estado.cartaSeleccionada === idx) ? null : idx; renderMano(); }
+
+    function colocarEnCarril(slotIdx) {
+      if (estado.cartaSeleccionada === null) return alert("Toca primero una carta de tu mano abajo.");
+      const carta = estado.mano[estado.cartaSeleccionada];
+      if (estado.energia < carta.coste) return alert("No tienes suficiente energía ⚡");
+      estado.energia -= carta.coste; estado.carrilesMios[slotIdx] = { ...carta, floop: false };
+      estado.mano.splice(estado.cartaSeleccionada, 1); estado.cartaSeleccionada = null;
+      mostrarComic("¡INVOCADO!"); actualizarUI();
+    }
+
+    function activarFloop(slotIdx) {
+      const u = estado.carrilesMios[slotIdx];
+      if (!u || u.floop) return;
+      u.floop = true; u.atk += 2; mostrarComic("¡FLOOP 90°!"); actualizarUI();
+    }
+
+    function robarCartaTurno() {
+      if (estado.energia < 1) return alert("Necesitas 1 ⚡");
+      estado.energia -= 1;
+      const pool = (window.TODAS_LAS_CARTAS || []).filter(c => c.origen === "sobre");
+      estado.mano.push(pool[Math.floor(Math.random() * pool.length)]); actualizarUI();
+    }
+
+    function ejecutarCombate() {
+      let danoTotal = 0;
+      estado.carrilesMios.forEach((m, i) => {
+        if (!m) return;
+        const r = estado.carrilesRival[i];
+        const bonusLider = (estado.lider?.elemento === "Fuego" && m.terreno === "Tierras de Magma") ? 1 : 0;
+        const atkFinal = m.atk + bonusLider;
+        if (r) { r.def -= atkFinal; if (r.def <= 0) estado.carrilesRival[i] = null; }
+        else { danoTotal += atkFinal; }
+      });
+      estado.hpRival = Math.max(0, estado.hpRival - danoTotal); estado.energia = 3;
+      estado.carrilesMios.forEach(m => { if (m) m.floop = false; });
+      mostrarComic(danoTotal > 0 ? `¡-${danoTotal} HP!` : "¡CHOQUE!");
+      if (estado.hpRival === 0) alert("🏆 ¡Victoria en la Arena!");
+      actualizarUI();
+    }
+
+    async function buscarPartida(modo, apuesta) {
+      if (!apuesta || apuesta < 1) return alert("Escribe una apuesta válida (desde 1 🪙 en adelante).");
+      if (estado.monedasJuego < apuesta) return alert("No tienes suficientes monedas. Usa '+ Comprar' o mira un anuncio gratis.");
+      estado.monedasJuego -= apuesta; actualizarUI();
+      let restante = modo === "pvp_1v1" ? 60 : 90;
+      document.getElementById("boxBuscando").style.display = "block";
+      document.getElementById("txtBuscando").innerText = modo === "pvp_1v1" ? `⏳ Buscando rival (${apuesta.toLocaleString()} 🪙)...` : "⏳ Esperando 4 jugadores (2,500 🪙)...";
+      clearInterval(estado.timerBusqueda);
+      estado.timerBusqueda = setInterval(() => {
+        restante--;
+        document.getElementById("txtTimerReembolso").innerText = `Reembolso automático si no se llena en: ${restante}s`;
+        if (restante <= 0) {
+          clearInterval(estado.timerBusqueda); estado.monedasJuego += apuesta;
+          document.getElementById("boxBuscando").style.display = "none"; actualizarUI();
+          alert("✅ No hubo rivales conectados a tiempo. Tus monedas fueron reembolsadas al 100%.");
+        }
+      }, 1000);
+    }
+
+    function cancelarBusqueda() {
+      clearInterval(estado.timerBusqueda); document.getElementById("boxBuscando").style.display = "none";
+      iniciarDueloDemo(); abrirPantalla("arena");
+    }
+
+    function inscribirTorneo() {
+      if (estado.monedasJuego < 10000) return alert("El Torneo Semanal cuesta 10,000 🪙 ($1.00 USD).");
+      estado.monedasJuego -= 10000; actualizarUI();
+      alert("✅ Inscrito en el Torneo Semanal. Si el viernes hay menos de 60 jugadores, recibirás reembolso automático de tus 10,000 🪙.");
+    }
+
+    function autoArmar4en4() {
+      const lista = window.TODAS_LAS_CARTAS || [];
+      const propias = estado.inventario.map(id => lista.find(c => c.id === id)).filter(Boolean);
+      estado.mazoActivo = propias.slice(0, 16).map(c => c.id);
+      mostrarComic("¡MAZO 4 EN 4!"); renderColeccion();
+    }
+
+    function renderColeccion() {
+      const lista = window.TODAS_LAS_CARTAS || [];
+      const propias = estado.inventario.map(id => lista.find(c => c.id === id)).filter(Boolean);
+      document.getElementById("countPila1").innerText = estado.mazoActivo.length;
+      document.getElementById("countPila2").innerText = Math.max(0, propias.length - estado.mazoActivo.length);
+      document.getElementById("gridColeccion").innerHTML = propias.map(c => `
+        <div class="card-mini" style="max-width:100%">
+          <img src="${c.img}" onerror="this.src='https://placehold.co'"/>
+          <div style="font-size:10px; font-weight:bold">${c.nombre}</div>
+          <small style="color:var(--gold)">${c.origen === 'torneo' ? '🏆 Torneo' : (c.origen === 'lider' ? '👑 Líder' : '📦 Sobre')}</small>
+        </div>`).join("");
+    }
+
+    function abrirSobre(costo, cantidad) {
+      if (estado.monedasJuego < costo) return alert("Monedas insuficientes.");
+      estado.monedasJuego -= costo;
+      const poolTienda = (window.TODAS_LAS_CARTAS || []).filter(c => c.origen === "sobre");
+      const nuevas = [];
+      for (let i = 0; i < cantidad; i++) {
+        const elegida = poolTienda[Math.floor(Math.random() * poolTienda.length)];
+        estado.inventario.push(elegida.id); nuevas.push(elegida.nombre);
+      }
+      mostrarComic("¡SOBRE ABIERTO!"); actualizarUI();
+      alert("🎉 Obtuviste:\n• " + nuevas.join("\n• "));
+    }
+
+    function completarVistaRed(red, premio) {
+      const reg = obtenerCupoRed(red);
+      if (reg.usados >= 30) { actualizarContadoresRedes(); return alert("🛑 Límite de 30 anuncios cada 4h alcanzado en esta red."); }
+      reg.usados += 1;
+      localStorage.setItem(`cupo_red_${red}`, JSON.stringify(reg));
+      estado.monedasRetiro += premio;
+      mostrarComic(`+${premio} 🪙!`);
+      actualizarUI();
+    }
+
+    function verAnuncioRed(red, premio) {
+      const reg = obtenerCupoRed(red);
+      if (reg.usados >= 30) return alert(`🛑 Ya viste los 30 anuncios de ${red.toUpperCase()} en estas 4 horas. Usa otra red o espera el reinicio.`);
+      if (red === "monetag") {
+        if (typeof show_12474429 === "function") {
+          show_12474429().then(() => completarVistaRed("monetag", premio)).catch(() => completarVistaRed("monetag", premio));
+        } else { completarVistaRed("monetag", premio); }
+      } else if (red === "adsgram") {
+        const ctrl = window.Adsgram ? window.Adsgram.init({ blockId: "65215" }) : null;
+        if (ctrl) {
+          ctrl.show().then(() => completarVistaRed("adsgram", premio)).catch(() => completarVistaRed("adsgram", premio));
+        } else { completarVistaRed("adsgram", premio); }
+      } else if (red === "richads") {
+        if (!RICHADS_ACTIVE) return alert("RichAds se activará apenas aprueben tu solicitud en su panel (ya tiene su límite de 30 cada 4h listo).");
+        completarVistaRed("richads", premio);
+      }
+    }
+
+    function abrirEncuestasCPX() {
+      if (CPX_APP_ID === "PENDIENTE_CORREO_CPX") return alert("Las encuestas CPX (50% de pago · +250 a 5,000 🪙) se activarán apenas nos respondan tu correo de verificación.");
+      window.open(`https://cpx-research.com{CPX_APP_ID}&ext_user_id=${userTg.id}`, "_blank");
+    }
+
+    function iniciarRecarga(usd, monedas) {
+      alert(`Generando factura automática por $${usd} USD (${monedas.toLocaleString()} 🪙) vía @CryptoBot / Telegram Stars.`);
+    }
+
+    async function cargarHistorialRetiros() {
+      if (!db) return;
+      const { data } = await db.from("retiros_semanales").select("*").eq("telegram_id", userTg.id).order("creado_en", { ascending: false }).limit(5);
+      if (data) estado.historialRetiros = data;
+      renderRetiros();
+    }
+
+    function renderRetiros() {
+      const box = document.getElementById("listaRetiros");
+      if (!box) return;
+      if (!estado.historialRetiros.length) { box.innerHTML = "Aún no has solicitado retiros."; return; }
+      box.innerHTML = estado.historialRetiros.map(r => {
+        const esPagado = r.estado === "pagado";
+        const badge = esPagado
+          ? `<span style="background:var(--green); color:#000; padding:2px 6px; border-radius:6px; font-weight:900">✅ REALIZADO</span>`
+          : `<span style="background:var(--gold); color:#000; padding:2px 6px; border-radius:6px; font-weight:900">⏳ PENDIENTE</span>`;
+        return `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #333">
+          <span><b>$${Number(r.monto_usd).toFixed(2)} USD</b> (${Number(r.monedas_retiradas).toLocaleString()} 🪙)</span>${badge}</div>`;
+      }).join("");
+    }
+
+    async function solicitarRetiroSemanal() {
+      const wallet = document.getElementById("inpWallet").value.trim();
+      const monto = parseInt(document.getElementById("inpMontoRetiro").value, 10);
+      if (!wallet) return alert("Escribe tu @usuario de Telegram o dirección USDT/TON.");
+      if (!monto || monto < 10000) return alert("El retiro mínimo semanal es de 10,000 🪙 ($1.00 USD).");
+      if (monto > estado.monedasRetiro) return alert("No tienes suficientes monedas retirables ganadas.");
+      estado.monedasRetiro -= monto;
+      const usd = (monto / 10000).toFixed(2);
+      estado.historialRetiros.unshift({ monto_usd: usd, monedas_retiradas: monto, estado: "pendiente" });
+      if (db) await db.from("retiros_semanales").insert({ telegram_id: userTg.id, monedas_retiradas: monto, monto_usd: usd, billetera_destino: wallet, estado: "pendiente" });
+      actualizarUI();
+      alert("✅ Solicitud registrada en estado PENDIENTE. Pasará a REALIZADO en el pago semanal.");
+    }
+
+    window.addEventListener("DOMContentLoaded", iniciarApp);
+  </script>
+</body>
+</html>
