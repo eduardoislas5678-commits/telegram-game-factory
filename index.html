@@ -119,3 +119,168 @@
     .nav-btn.active { color: var(--gold); transform: scale(1.08) rotate(-2deg); }
   </style>
 </head>
+<body>
+  <div id="comicPop" class="comic-pop">¡FLOOP!</div>
+  <img class="corner-monster corner-left" src="cartas/lider_1.webp" onerror="this.style.display='none'" />
+  <img class="corner-monster corner-right" src="cartas/lider_2.webp" onerror="this.style.display='none'" />
+
+  <div class="top-bar">
+    <div class="saldo-pill">🪙 <span id="uiSaldoJuego">0</span> <small style="color:#ccc">(Juego)</small></div>
+    <div class="saldo-pill" style="border-color:var(--green)">💵 <span id="uiSaldoRetiro">0</span> <small style="color:var(--green)">(Retiro)</small></div>
+    <button class="btn-wacky btn-green" onclick="abrirPantalla('recarga')">+ Comprar</button>
+  </div>
+
+  <div id="scr-lider" class="screen">
+    <div class="panel" style="text-align:center">
+      <div class="wood-sign">👑 ¡Elige tu Monstruo Líder!</div>
+      <p style="font-size:12px; margin-bottom:10px">Recibes tu <b>Líder Holográfico</b> + <b>15 cartas comunes al azar</b> (Mazo mínimo de 16 listo).</p>
+      <div id="listaLideres" class="grid-2"></div>
+    </div>
+  </div>
+
+  <div id="scr-jugar" class="screen active">
+    <div id="boxBuscando" class="panel" style="display:none; border-color:var(--gold); text-align:center">
+      <h3 id="txtBuscando" style="font-size:14px">⏳ Buscando rival conectado...</h3>
+      <p id="txtTimerReembolso" style="font-size:12px; color:var(--gold); margin:6px 0">Reembolso automático en: 60s</p>
+      <button class="btn-wacky btn-red" onclick="cancelarBusqueda()">Cancelar y Probar Arena</button>
+    </div>
+
+    <div class="panel" style="display:flex; justify-content:space-between; align-items:center; border-color:var(--gold)">
+      <div>
+        <div class="wood-sign" style="margin-bottom:2px">💥 Reto Diario PUM</div>
+        <div id="txtCupoPum" style="font-size:11px; color:#ffeaa7; font-weight:bold">Hoy: 100 / 100 toques (10 🪙 = $0.001)</div>
+      </div>
+      <button class="btn-pum" onclick="tocarPum()">💥 ¡PUM!</button>
+    </div>
+
+    <div class="panel">
+      <div class="wood-sign">⚔️ Duelo PvP 1 vs 1 (Sin Límites)</div>
+      <p style="font-size:11px; color:#eee; margin-bottom:8px">Ganador lleva <b>90%</b> · Batallas ilimitadas · Reembolso a los <b>60s</b> si no hay rival.</p>
+      <div class="grid-3">
+        <button class="btn-wacky" onclick="buscarPartida('pvp_1v1', 100)">100 🪙<br><small>Novato</small></button>
+        <button class="btn-wacky" onclick="buscarPartida('pvp_1v1', 250)">250 🪙<br><small>Aprendiz</small></button>
+        <button class="btn-wacky btn-blue" onclick="buscarPartida('pvp_1v1', 500)">500 🪙<br><small>Bronce</small></button>
+        <button class="btn-wacky btn-blue" onclick="buscarPartida('pvp_1v1', 1000)">1,000 🪙<br><small>Plata</small></button>
+        <button class="btn-wacky btn-green" onclick="buscarPartida('pvp_1v1', 5000)">5,000 🪙<br><small>Oro</small></button>
+        <button class="btn-wacky btn-purple" onclick="buscarPartida('pvp_1v1', 10000)">10,000 🪙<br><small>Diamante</small></button>
+      </div>
+      <div style="display:flex; gap:6px; margin-top:8px">
+        <input id="inpApuestaLibre" class="input-box" type="number" min="1" placeholder="O apuesta libre (desde 1 🪙, sin máx.)" style="margin:0; flex:1" />
+        <button class="btn-wacky btn-green" onclick="buscarPartida('pvp_1v1', parseInt(document.getElementById('inpApuestaLibre').value, 10))">Apostar</button>
+      </div>
+    </div>
+
+    <div class="panel" style="border-color:var(--gold)">
+      <div class="wood-sign">🔥 Mesa Relámpago (4 Jugadores)</div>
+      <p style="font-size:11px; margin-bottom:8px">Entrada: <b>2,500 🪙 ($0.25)</b> · Campeón gana <b>8,000 🪙 (80%)</b> · Reembolso a los <b>90s</b>.</p>
+      <button class="btn-wacky btn-green" style="width:100%" onclick="buscarPartida('mesa_4', 2500)">Entrar a Mesa Rápida (2,500 🪙)</button>
+    </div>
+
+    <div class="panel" style="border-color:var(--purple)">
+      <div class="wood-sign">🏆 Torneo Semanal (Vie–Dom)</div>
+      <p style="font-size:11px; margin-bottom:8px">60–500 jugadores · <b>10,000 🪙 ($1.00)</b> · <b>30%</b> Campeón, <b>20%</b> Subcampeón + <b>Carta Exclusiva c/2 semanas</b>.</p>
+      <button class="btn-wacky btn-purple" style="width:100%" onclick="inscribirTorneo()">Inscribirse al Torneo (10,000 🪙)</button>
+    </div>
+  </div>
+
+  <div id="scr-arena" class="screen">
+    <div class="arena-table">
+      <div class="hero-hud">
+        <span>👹 Rival</span>
+        <div class="hp-bar"><div id="hpRivalBar" class="hp-fill" style="width:100%; background:var(--red)"></div></div>
+        <b id="hpRivalTxt">25 HP</b>
+      </div>
+      <div id="lanesRival" class="lanes-grid"></div>
+      <div style="text-align:center; font-size:10px; font-weight:900; color:var(--gold)">⚡ ENERGÍA: <span id="uiEnergia">3</span>/3 · TOCA TU CARTA EN MESA PARA GIRAR 90° (FLOOP)</div>
+      <div id="lanesMio" class="lanes-grid"></div>
+      <div class="hero-hud" style="margin-top:6px; margin-bottom:0">
+        <span id="uiLiderNombre">👑 Tu Líder</span>
+        <div class="hp-bar"><div id="hpMioBar" class="hp-fill" style="width:100%"></div></div>
+        <b id="hpMioTxt">25 HP</b>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:8px">
+      <button class="btn-wacky btn-red" style="flex:1" onclick="ejecutarCombate()">⚔️ ¡ATACAR!</button>
+      <button class="btn-wacky btn-blue" style="flex:1" onclick="robarCartaTurno()">🃏 Robar (1 ⚡)</button>
+    </div>
+    <div id="manoJugador" class="hand-row"></div>
+  </div>
+
+  <div id="scr-mazo" class="screen">
+    <div class="panel">
+      <div class="wood-sign">🃏 Armado de Mazo (De 4 en 4)</div>
+      <p style="font-size:12px; margin-bottom:8px"><b>Pila 1 (Mazo Activo):</b> <span id="countPila1">0</span> cartas · <b>Pila 2 (Reserva):</b> <span id="countPila2">0</span> cartas</p>
+      <button class="btn-wacky btn-green" style="width:100%; margin-bottom:10px" onclick="autoArmar4en4()">⚡ Armar Automáticamente de 4 en 4</button>
+      <div id="gridColeccion" class="grid-3"></div>
+    </div>
+  </div>
+
+  <div id="scr-tienda" class="screen">
+    <div class="panel">
+      <div class="wood-sign">🎁 3 Sobres Aleatorios (156 Cartas)</div>
+      <p style="font-size:11px; color:#ddd; margin-bottom:10px">Precios iguales a ganancias de duelo · Las 77 cartas supremas son exclusivas del Torneo.</p>
+      <div class="grid-3">
+        <div style="background:rgba(0,0,0,0.55); border:2.5px solid #000; border-radius:12px; padding:8px; text-align:center">
+          <b>📦 Básico</b><br><small>1 Carta</small><br><br>
+          <button class="btn-wacky" style="width:100%; font-size:10px" onclick="abrirSobre(200, 1)">200 🪙</button>
+        </div>
+        <div style="background:rgba(0,0,0,0.55); border:2.5px solid var(--blue); border-radius:12px; padding:8px; text-align:center">
+          <b>💎 Súper</b><br><small>2 Cartas</small><br><br>
+          <button class="btn-wacky btn-blue" style="width:100%; font-size:10px" onclick="abrirSobre(450, 2)">450 🪙</button>
+        </div>
+        <div style="background:rgba(0,0,0,0.55); border:2.5px solid var(--gold); border-radius:12px; padding:8px; text-align:center">
+          <b>👑 Mítico</b><br><small>3 Cartas</small><br><br>
+          <button class="btn-wacky btn-green" style="width:100%; font-size:10px" onclick="abrirSobre(900, 3)">900 🪙</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="wood-sign">📺 Ganar Monedas Gratis (30 c/4h)</div>
+      <div style="background:rgba(0,0,0,0.55); border:2px solid #000; border-radius:10px; padding:8px; margin-bottom:8px">
+        <div id="txtCupoMonetag" style="font-size:11px; color:var(--gold); font-weight:bold; margin-bottom:4px">Monetag: 30 / 30 disponibles (c/4h)</div>
+        <button class="btn-wacky" style="width:100%" onclick="verAnuncioRed('monetag', 2)">⚡ Ver Anuncio Monetag (+2 🪙)</button>
+      </div>
+      <div style="background:rgba(0,0,0,0.55); border:2px solid #000; border-radius:10px; padding:8px; margin-bottom:8px">
+        <div id="txtCupoAdsgram" style="font-size:11px; color:var(--green); font-weight:bold; margin-bottom:4px">AdsGram: 30 / 30 disponibles (c/4h)</div>
+        <button class="btn-wacky btn-green" style="width:100%" onclick="verAnuncioRed('adsgram', 4)">🎬 Ver Video AdsGram (+4 🪙)</button>
+      </div>
+      <div style="background:rgba(0,0,0,0.55); border:2px solid #000; border-radius:10px; padding:8px; margin-bottom:8px">
+        <div id="txtCupoRichads" style="font-size:11px; color:#d980fa; font-weight:bold; margin-bottom:4px">RichAds: 30 / 30 disponibles (c/4h)</div>
+        <button class="btn-wacky btn-purple" style="width:100%" onclick="verAnuncioRed('richads', 6)">🌐 Ver Anuncio RichAds (+6 🪙)</button>
+      </div>
+      <button class="btn-wacky btn-blue" style="width:100%" onclick="abrirEncuestasCPX()">📋 Encuestas CPX Research (50% pago)</button>
+    </div>
+  </div>
+
+  <div id="scr-recarga" class="screen">
+    <div class="panel">
+      <div class="wood-sign">💳 Comprar Monedas (10,000 🪙 = $1.00)</div>
+      <p style="font-size:11px; margin-bottom:8px">Acreditación automática en 5 segundos con <b>USDT (@CryptoBot)</b> o <b>Telegram Stars</b>.</p>
+      <div class="grid-2">
+        <button class="btn-wacky" onclick="iniciarRecarga(1, 10000)">$1.00 USD<br><b>10,000 🪙</b></button>
+        <button class="btn-wacky btn-blue" onclick="iniciarRecarga(2.5, 25000)">$2.50 USD<br><b>25,000 🪙</b></button>
+        <button class="btn-wacky btn-green" onclick="iniciarRecarga(5, 50000)">$5.00 USD<br><b>50,000 🪙</b></button>
+        <button class="btn-wacky btn-purple" onclick="iniciarRecarga(10, 100000)">$10.00 USD<br><b>100,000 🪙</b></button>
+      </div>
+    </div>
+    <div class="panel" style="border-color:var(--green)">
+      <div class="wood-sign">💸 Retiro Semanal (USDT / TON)</div>
+      <p style="font-size:11px; margin-bottom:8px">Mínimo: <b>10,000 🪙 ($1.00 USD)</b> ganados · Se procesan semanalmente tras auditoría.</p>
+      <input id="inpWallet" class="input-box" type="text" placeholder="Tu @usuario Telegram o Wallet TON/USDT" />
+      <input id="inpMontoRetiro" class="input-box" type="number" placeholder="Cantidad en monedas (mín. 10000)" />
+      <button class="btn-wacky btn-green" style="width:100%" onclick="solicitarRetiroSemanal()">Solicitar Retiro Semanal</button>
+      <div style="margin-top:10px; border-top:2px solid #555; padding-top:8px">
+        <h3 style="font-size:13px; color:var(--gold); margin-bottom:4px">📋 Mis Retiros</h3>
+        <div id="listaRetiros" style="font-size:12px; color:#eee">Aún no has solicitado retiros.</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav-bar">
+    <button class="nav-btn active" onclick="abrirPantalla('jugar', this)">⚔️<br>Jugar</button>
+    <button class="nav-btn" onclick="abrirPantalla('arena', this)">🏟️<br>Arena</button>
+    <button class="nav-btn" onclick="abrirPantalla('mazo', this)">🃏<br>Mazo</button>
+    <button class="nav-btn" onclick="abrirPantalla('tienda', this)">🎁<br>Sobres</button>
+    <button class="nav-btn" onclick="abrirPantalla('recarga', this)">💰<br>Billetera</button>
+  </nav>
