@@ -200,3 +200,8 @@
     <path d="M322 229 Q344 221 360 232 Q344 240 322 239 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2"/>
     <path d="M294 364 Q292 260 322 260 Q352 260 350 364 Q340 382 331 366 Q322 386 311 366 Q302 378 294 364 Z" 
           fill="url(#copaSecundaria)" stroke="#142603" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 16. TORRE VERDE PEQUEÑA A LA IZQUIERDA -->
+  <path d="M28 400 Q26 318 50 318 Q74 318 72 400 Q63 415 56 401 Q49 418 41 401 Q34 411 28 400 Z" 
+        fill="url(#copaSecundaria)" stroke="#142603" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="44" y="340" width="11" height="13" fill="#fde047" stroke="#271204" stroke-width="2"/>
+</svg>
