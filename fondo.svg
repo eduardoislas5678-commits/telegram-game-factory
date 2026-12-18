@@ -1,126 +1,202 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 900" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://w3.org" viewBox="0 0 450 900" preserveAspectRatio="xMidYMid slice">
   <defs>
+    <!-- Cielo atardecer rico en tonos -->
     <linearGradient id="cieloAtardecer" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#d97706"/>
-      <stop offset="35%" stop-color="#f59e0b"/>
-      <stop offset="68%" stop-color="#fde047"/>
-      <stop offset="100%" stop-color="#fef08a"/>
+      <stop offset="0%" stop-color="#c2410c"/>
+      <stop offset="30%" stop-color="#ea580c"/>
+      <stop offset="58%" stop-color="#f59e0b"/>
+      <stop offset="82%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#fef9c3"/>
     </linearGradient>
 
+    <!-- Degradado tronco con luz lateral -->
     <linearGradient id="troncoGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#5c2d0c"/>
-      <stop offset="50%" stop-color="#854d27"/>
-      <stop offset="100%" stop-color="#451a03"/>
+      <stop offset="0%" stop-color="#7c3f18"/>
+      <stop offset="45%" stop-color="#5c2d0c"/>
+      <stop offset="100%" stop-color="#3b1804"/>
     </linearGradient>
 
-    <linearGradient id="copaPrincipal" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#4d7c0f"/>
-      <stop offset="60%" stop-color="#365314"/>
+    <!-- Copa principal con iluminación -->
+    <linearGradient id="copaPrincipal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#65a30d"/>
+      <stop offset="55%" stop-color="#3f6212"/>
       <stop offset="100%" stop-color="#1a2e05"/>
     </linearGradient>
 
-    <linearGradient id="copaSecundaria" x1="0" y1="0" x2="0" y2="1">
+    <!-- Torres secundarias más vibrantes -->
+    <linearGradient id="copaSecundaria" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#84cc16"/>
-      <stop offset="65%" stop-color="#4d7c0f"/>
+      <stop offset="60%" stop-color="#4d7c0f"/>
       <stop offset="100%" stop-color="#274008"/>
+    </linearGradient>
+
+    <!-- Prado con profundidad -->
+    <linearGradient id="pradoGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#65a30d"/>
+      <stop offset="50%" stop-color="#4d7c0f"/>
+      <stop offset="100%" stop-color="#365314"/>
     </linearGradient>
   </defs>
 
+  <!-- 1. CIELO -->
   <rect width="450" height="900" fill="url(#cieloAtardecer)"/>
 
-  <path d="M-20 175 Q45 100 120 145 Q185 135 220 185 Q280 195 265 250 L-20 290 Z" fill="#b45309" opacity="0.4"/>
-  <path d="M240 465 Q285 435 335 455 Q385 425 445 458 L460 495 L230 495 Z" fill="#92400e" opacity="0.4"/>
-  <g fill="#fef9c3" opacity="0.7">
-    <path d="M265 175 Q295 160 325 170 Q355 155 380 175 Q345 184 265 175 Z"/>
-    <path d="M385 165 Q410 150 435 163 Q415 175 385 165 Z"/>
-    <path d="M345 320 Q385 305 425 322 Q395 332 345 320 Z"/>
+  <!-- 2. NUBES ESTILO HORA DE AVENTURA (Con sombra y borde) -->
+  <!-- Gran nube detrás del árbol -->
+  <g stroke="#7c2d12" stroke-width="2" stroke-linejoin="round" opacity="0.75">
+    <path d="M-20 165 Q35 85 110 125 Q175 110 215 165 Q285 170 275 235 L-20 280 Z" fill="#b45309"/>
+    <path d="M-20 175 Q30 110 95 140 Q155 130 190 175 Q245 180 235 235 L-20 270 Z" fill="#d97706" stroke="none"/>
   </g>
 
-  <path d="M240 535 Q355 515 460 530 L460 600 L240 600 Z" fill="#65a30d" stroke="#1a2e05" stroke-width="2.5"/>
-  <path d="M295 552 Q385 538 460 548 L460 620 L295 620 Z" fill="#84cc16" stroke="#1a2e05" stroke-width="2.5"/>
-  <path d="M-10 568 Q185 520 460 605 L460 910 L-10 910 Z" fill="#4d7c0f" stroke="#1a2e05" stroke-width="3"/>
-  <path d="M225 568 Q285 655 185 905 M268 576 Q370 635 455 705 M0 755 Q165 710 455 825" fill="none" stroke="#1a2e05" stroke-width="2" opacity="0.65"/>
-
-  <ellipse cx="202" cy="602" rx="38" ry="9" fill="#0284c7" stroke="#1a2e05" stroke-width="2.5"/>
-  <ellipse cx="198" cy="600" rx="24" ry="4" fill="#38bdf8" opacity="0.7"/>
-  <g fill="#78716c" stroke="#1c1917" stroke-width="1.8">
-    <ellipse cx="135" cy="616" rx="8" ry="4.5"/>
-    <ellipse cx="154" cy="624" rx="10" ry="5"/>
-    <ellipse cx="176" cy="630" rx="9" ry="4.5"/>
-    <ellipse cx="200" cy="633" rx="11" ry="5"/>
-    <ellipse cx="224" cy="629" rx="9" ry="4.5"/>
-    <ellipse cx="246" cy="622" rx="10" ry="5"/>
-    <ellipse cx="266" cy="615" rx="8" ry="4"/>
+  <!-- Nube baja derecha -->
+  <g stroke="#7c2d12" stroke-width="2" opacity="0.75">
+    <path d="M235 455 Q280 420 335 442 Q390 410 455 445 L465 490 L225 490 Z" fill="#92400e"/>
+    <path d="M245 462 Q285 435 335 452 Q385 425 450 455 L460 488 L235 488 Z" fill="#b45309" stroke="none"/>
   </g>
+
+  <!-- Nubes altas luminosas -->
+  <g fill="#fef08a" stroke="#b45309" stroke-width="1.5" opacity="0.85">
+    <path d="M275 155 Q305 138 338 150 Q370 132 398 155 Q360 166 275 155 Z"/>
+    <path d="M385 145 Q412 128 440 142 Q418 155 385 145 Z"/>
+    <path d="M350 305 Q392 288 435 308 Q402 318 350 305 Z"/>
+  </g>
+
+  <!-- 3. COLINAS LEJANAS -->
+  <path d="M230 525 Q355 502 460 520 L460 595 L230 595 Z" fill="#65a30d" stroke="#1a2e05" stroke-width="2.5"/>
+  <path d="M290 542 Q385 528 460 538 L460 615 L290 615 Z" fill="#84cc16" stroke="#1a2e05" stroke-width="2.5"/>
+
+  <!-- 4. PRADERA PRINCIPAL Y DETALLES -->
+  <path d="M-10 558 Q185 508 460 595 L460 910 L-10 910 Z" fill="url(#pradoGrad)" stroke="#1a2e05" stroke-width="3"/>
+  <path d="M225 558 Q285 650 185 905 M268 566 Q370 628 455 700 M0 748 Q165 702 455 820" fill="none" stroke="#1a2e05" stroke-width="2.2" opacity="0.65"/>
+
+  <!-- Briznas de hierba -->
+  <g stroke="#1a2e05" stroke-width="2" stroke-linecap="round" fill="none">
+    <path d="M110 680 L107 672 M114 680 L115 671 M118 680 L121 673"/>
+    <path d="M295 660 L292 652 M299 660 L300 651 M303 660 L306 653"/>
+    <path d="M360 765 L357 757 M364 765 L365 756 M368 765 L371 758"/>
+    <path d="M85 810 L82 802 M89 810 L90 801 M93 810 L96 803"/>
+  </g>
+
+  <!-- 5. ESTANQUE, CAMINO DE PIEDRAS Y POZO -->
+  <ellipse cx="202" cy="592" rx="40" ry="10" fill="#0284c7" stroke="#1a2e05" stroke-width="2.5"/>
+  <ellipse cx="196" cy="590" rx="25" ry="4.5" fill="#7dd3fc" opacity="0.75"/>
+  <!-- Nenúfares -->
+  <ellipse cx="185" cy="591" rx="5" ry="2" fill="#4d7c0f" stroke="#1a2e05" stroke-width="1"/>
+  <ellipse cx="212" cy="594" rx="4" ry="1.8" fill="#4d7c0f" stroke="#1a2e05" stroke-width="1"/>
+
+  <!-- Camino de piedras -->
+  <g fill="#78716c" stroke="#1c1917" stroke-width="2">
+    <ellipse cx="132" cy="608" rx="8.5" ry="4.5"/>
+    <ellipse cx="152" cy="616" rx="10.5" ry="5"/>
+    <ellipse cx="175" cy="622" rx="9.5" ry="4.5"/>
+    <ellipse cx="200" cy="625" rx="11.5" ry="5.5"/>
+    <ellipse cx="225" cy="621" rx="9.5" ry="4.5"/>
+    <ellipse cx="248" cy="614" rx="10.5" ry="5"/>
+    <ellipse cx="269" cy="607" rx="8.5" ry="4"/>
+  </g>
+
+  <!-- Pozo de piedra -->
   <g stroke="#1c1917" stroke-width="2.5" stroke-linejoin="round">
-    <rect x="42" y="680" width="28" height="24" fill="#78350f"/>
-    <line x1="47" y1="662" x2="47" y2="680"/>
-    <line x1="65" y1="662" x2="65" y2="680"/>
-    <ellipse cx="56" cy="660" rx="20" ry="7" fill="#57534e"/>
+    <rect x="40" y="672" width="30" height="26" fill="#78350f"/>
+    <line x1="40" y1="680" x2="70" y2="680" stroke-width="1.5"/>
+    <line x1="40" y1="689" x2="70" y2="689" stroke-width="1.5"/>
+    <line x1="45" y1="654" x2="45" y2="672"/>
+    <line x1="65" y1="654" x2="65" y2="672"/>
+    <ellipse cx="55" cy="652" rx="22" ry="7.5" fill="#57534e"/>
   </g>
 
+  <!-- 6. TRONCO, RAÍCES Y RAMAS -->
   <g fill="url(#troncoGrad)" stroke="#271204" stroke-width="3" stroke-linejoin="round">
-    <path d="M115 280 Q62 272 45 232 L58 228 Q72 260 120 265 Z"/>
-    <path d="M235 400 Q288 395 300 345 L314 348 Q302 412 235 418 Z"/>
-    <path d="M105 562 Q132 490 130 375 L228 375 Q225 490 258 572 Q225 555 202 576 Q180 550 158 574 Q135 552 105 562 Z"/>
+    <!-- Rama izquierda hacia el bote -->
+    <path d="M110 265 Q55 256 38 214 L52 210 Q67 244 116 250 Z"/>
+    <!-- Rama derecha hacia la torre -->
+    <path d="M242 390 Q298 384 312 332 L326 336 Q314 402 242 408 Z"/>
+    <!-- Tronco principal y raíces -->
+    <path d="M98 552 Q128 478 126 360 L234 360 Q230 478 266 564 Q230 546 206 568 Q182 540 158 566 Q132 542 98 552 Z"/>
   </g>
-  <path d="M155 430 L150 535 M182 415 L182 545 M208 435 L215 535" stroke="#271204" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+  <!-- Textura de corteza -->
+  <path d="M150 415 L144 525 M180 400 L180 538 M210 420 L218 525 M165 455 L163 515" stroke="#271204" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>
 
+  <!-- 7. CAMPANA / COLMENA DORADA COLGANDO -->
   <g stroke="#271204" stroke-width="2.5">
-    <line x1="310" y1="385" x2="310" y2="425"/>
-    <ellipse cx="310" cy="442" rx="13" ry="17" fill="#eab308"/>
-    <path d="M297 437 Q310 442 323 437 M297 447 Q310 452 323 447" fill="none"/>
-    <circle cx="310" cy="463" r="3.5" fill="#b45309"/>
+    <line x1="322" y1="372" x2="322" y2="414"/>
+    <ellipse cx="322" cy="432" rx="14" ry="18" fill="#eab308"/>
+    <ellipse cx="318" cy="428" rx="4" ry="9" fill="#fef08a" stroke="none" opacity="0.6"/>
+    <path d="M308 426 Q322 432 336 426 M308 437 Q322 443 336 437" fill="none"/>
+    <circle cx="322" cy="454" r="4" fill="#b45309"/>
   </g>
 
+  <!-- 8. BOTE CON SOMBRILLA ARRIBA A LA IZQUIERDA -->
   <g stroke="#271204" stroke-width="2.5" stroke-linejoin="round">
-    <line x1="52" y1="192" x2="52" y2="222"/>
-    <path d="M25 192 Q52 168 79 192 Z" fill="#fef3c7"/>
-    <path d="M39 192 Q52 168 65 192 Z" fill="#dc2626"/>
-    <path d="M28 220 L76 220 L69 234 L35 234 Z" fill="#f8fafc"/>
-    <line x1="30" y1="226" x2="74" y2="226" stroke="#dc2626" stroke-width="3"/>
+    <line x1="45" y1="172" x2="45" y2="204"/>
+    <path d="M16 172 Q45 146 74 172 Z" fill="#fef3c7"/>
+    <path d="M31 172 Q45 146 59 172 Z" fill="#dc2626"/>
+    <path d="M20 202 L70 202 L63 217 L27 217 Z" fill="#f8fafc"/>
+    <line x1="22" y1="208" x2="68" y2="208" stroke="#dc2626" stroke-width="3"/>
   </g>
 
-  <g fill="#92400e" stroke="#271204" stroke-width="2.5">
-    <polygon points="80,445 245,445 256,456 70,456"/>
-    <line x1="80" y1="433" x2="245" y2="433"/>
-    <line x1="92" y1="433" x2="92" y2="445"/>
-    <line x1="138" y1="433" x2="138" y2="445"/>
-    <line x1="190" y1="433" x2="190" y2="445"/>
-    <line x1="234" y1="433" x2="234" y2="445"/>
+  <!-- 9. PLATAFORMA DE MADERA CON BARANDAL -->
+  <g fill="#92400e" stroke="#271204" stroke-width="2.5" stroke-linejoin="round">
+    <polygon points="74,435 252,435 264,447 64,447"/>
+    <line x1="74" y1="421" x2="252" y2="421"/>
+    <line x1="86" y1="421" x2="86" y2="435"/>
+    <line x1="115" y1="421" x2="115" y2="435"/>
+    <line x1="145" y1="421" x2="145" y2="435"/>
+    <line x1="180" y1="421" x2="180" y2="435"/>
+    <line x1="212" y1="421" x2="212" y2="435"/>
+    <line x1="240" y1="421" x2="240" y2="435"/>
   </g>
 
+  <!-- 10. CABAÑA DE TECHO AZUL EN LA BASE -->
   <g stroke="#1e1b4b" stroke-width="2.5" stroke-linejoin="round">
-    <rect x="62" y="526" width="96" height="38" fill="#7c2d12"/>
-    <polygon points="54,528 92,495 130,528" fill="#334155"/>
-    <polygon points="108,528 138,500 168,528" fill="#475569"/>
-    <rect x="98" y="540" width="14" height="24" fill="#451a03"/>
-    <rect x="74" y="538" width="11" height="11" fill="#fde047"/>
-    <rect x="128" y="538" width="11" height="11" fill="#fde047"/>
+    <rect x="56" y="516" width="102" height="40" fill="#7c2d12"/>
+    <polygon points="48,518 88,483 128,518" fill="#334155"/>
+    <polygon points="106,518 138,488 170,518" fill="#475569"/>
+    <!-- Líneas de tejas -->
+    <line x1="65" y1="504" x2="112" y2="504" stroke-width="1.5"/>
+    <line x1="118" y1="505" x2="156" y2="505" stroke-width="1.5"/>
+    <!-- Puerta y ventanas -->
+    <rect x="94" y="531" width="15" height="25" fill="#451a03"/>
+    <circle cx="105" cy="544" r="1.5" fill="#fde047" stroke="none"/>
+    <rect x="68" y="529" width="12" height="12" fill="#fde047"/>
+    <rect x="128" y="529" width="12" height="12" fill="#fde047"/>
   </g>
 
-  <path d="M215 225 L248 225 L248 185 L256 185 L256 233 L215 233 Z" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+  <!-- 11. CHIMENEA SUPERIOR Y HUMO -->
+  <g fill="#f8fafc" opacity="0.65">
+    <circle cx="262" cy="155" r="6"/>
+    <circle cx="272" cy="142" r="8"/>
+    <circle cx="286" cy="130" r="10"/>
+  </g>
+  <path d="M220 208 L256 208 L256 166 L265 166 L265 217 L220 217 Z" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
 
-  <path d="M102 380 Q95 198 175 192 Q255 198 250 370 Q246 398 235 380 Q224 415 210 385 Q194 425 176 388 Q156 418 140 385 Q120 408 102 380 Z" fill="url(#copaPrincipal)" stroke="#142603" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M144 245 Q140 325 140 385 M180 222 Q178 310 176 388 M215 250 Q214 325 210 385" fill="none" stroke="#142603" stroke-width="2.5" opacity="0.75"/>
-  <g stroke="#271204" stroke-width="2.5">
-    <rect x="200" y="248" width="16" height="22" rx="2" fill="#fde047"/>
-    <polygon points="196,248 208,236 220,248" fill="#92400e"/>
+  <!-- 12. COPA PRINCIPAL ALARGADA CON SOMBRAS Y PLIEGUES -->
+  <path d="M96 368 Q88 178 175 172 Q262 178 256 358 Q252 388 240 368 Q228 405 213 374 Q196 416 176 377 Q155 408 138 374 Q116 398 96 368 Z" 
+        fill="url(#copaPrincipal)" stroke="#142603" stroke-width="3.2" stroke-linejoin="round"/>
+  
+  <!-- Sombra lateral derecha de la copa -->
+  <path d="M215 182 Q260 192 254 358 Q250 385 240 368 Q232 395 222 378 Q232 270 215 182 Z" 
+        fill="#1a2e05" opacity="0.55"/>
+
+  <!-- Pliegues verticales -->
+  <path d="M142 225 Q138 310 138 374 M180 202 Q178 295 176 377 M218 232 Q217 310 213 374" 
+        fill="none" stroke="#142603" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Ventana encastrada en la copa principal -->
+  <g stroke="#271204" stroke-width="2.5" stroke-linejoin="round">
+    <rect x="202" y="232" width="18" height="24" rx="2" fill="#fde047"/>
+    <line x1="211" y1="232" x2="211" y2="256" stroke-width="1.8"/>
+    <line x1="202" y1="244" x2="220" y2="244" stroke-width="1.8"/>
+    <polygon points="198,232 211,219 224,232" fill="#92400e"/>
   </g>
 
-  <path d="M248 312 Q272 326 292 320" fill="none" stroke="#451a03" stroke-width="3.5"/>
-  <path d="M248 303 Q272 317 292 311" fill="none" stroke="#78350f" stroke-width="2" stroke-dasharray="4,3"/>
+  <!-- 13. PUENTE COLGANTE HACIA LA TORRE DERECHA -->
+  <path d="M254 300 Q280 315 302 308" fill="none" stroke="#451a03" stroke-width="4"/>
+  <path d="M254 290 Q280 305 302 298" fill="none" stroke="#78350f" stroke-width="2" stroke-dasharray="4,3"/>
 
+  <!-- 14. TORRE VERDE DERECHA CON BANDERA ROJA -->
   <g>
-    <line x1="312" y1="242" x2="312" y2="278" stroke="#1c1917" stroke-width="3"/>
-    <path d="M312 245 Q332 238 346 248 Q332 255 312 254 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2"/>
-    <path d="M286 375 Q284 275 312 275 Q340 275 338 375 Q329 392 320 377 Q312 396 302 377 Q293 388 286 375 Z" fill="url(#copaSecundaria)" stroke="#142603" stroke-width="3"/>
-    <rect x="306" y="298" width="12" height="14" fill="#fde047" stroke="#271204" stroke-width="2"/>
-  </g>
-
-  <path d="M196 485 Q194 402 222 402 Q250 402 248 485 Q237 502 228 487 Q220 505 211 487 Q202 498 196 485 Z" fill="url(#copaSecundaria)" stroke="#142603" stroke-width="3"/>
-  <rect x="216" y="424" width="12" height="14" fill="#fde047" stroke="#271204" stroke-width="2"/>
-
-  <path d="M36 412 Q34 332 56 332 Q78 332 76 412 Q67 426 60 413 Q54 429 47 413 Q40 423 36 412 Z" fill="url(#copaSecundaria)" stroke="#142603" stroke-width="3"/>
-  <rect x="50" y="355" width="10" height="12" fill="#fde047" stroke="#271204" stroke-width="2"/>
-</svg>
+    <line x1="322" y1="226" x2="322" y2="264" stroke="#1c1917" stroke-width="3"/>
+    <path d="M322 229 Q344 221 360 232 Q344 240 322 239 Z" fill="#dc2626" stroke="#450a0a" stroke-width="2"/>
+    <path d="M294 364 Q292 260 322 260 Q352 260 350 364 Q340 382 331 366 Q322 386 311 366 Q302 378 294 364 Z" 
+          fill="url(#copaSecundaria)" stroke="#142603" stroke-width="3" stroke-linejoin="round"/>
