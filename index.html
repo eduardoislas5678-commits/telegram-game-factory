@@ -359,7 +359,7 @@
   <script>
     const SUPABASE_URL = "https://hxukzpvfqzffamcpaubf.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_9AFPMvCly4lcWtCg412IQA_vTV8nm4_";
-    const MONEDAS_BIENVENIDA = 200; // <--- CAMBIA ESTE 200 POR 0 CUANDO TERMINES DE PROBAR
+    const MONEDAS_BIENVENIDA = 200; // <--- CAMBIA A 0 CUANDO TERMINES DE PROBAR
     const RICHADS_ACTIVE = false;
     const CPX_APP_ID = "PENDIENTE_CORREO_CPX";
 
@@ -371,8 +371,26 @@
     let estado = {
       monedas: MONEDAS_BIENVENIDA, lider: null, inventario: [], mazoActivo: [],
       hpMio: 25, hpRival: 25, carrilesMios: [], carrilesRival: [],
-      salaActualId: null, boteCombate: 0, timerBusqueda: null, historialRetiros: []
+      salaActualId: null, apuestaActual: 0, boteCombate: 0, timerBusqueda: null, historialRetiros: []
     };
+
+    function arteMonstruoSVG(id, nombre) {
+      const temas = {
+        1: { c1: "#ff6b6b", c2: "#b33939", icon: "🔥", sub: "FUEGO" },
+        2: { c1: "#f9ca24", c2: "#e1b12c", icon: "☁️", sub: "AIRE" },
+        3: { c1: "#48dbfb", c2: "#0abde3", icon: "💎", sub: "AGUA" },
+        4: { c1: "#a29bfe", c2: "#5f27cd", icon: "🦇", sub: "OSCURO" }
+      };
+      const t = temas[id] || { c1: "#fdcb6e", c2: "#e17055", icon: "⚔️", sub: "CARTA" };
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${t.c1}"/><stop offset="100%" stop-color="${t.c2}"/></linearGradient></defs>
+        <rect width="160" height="160" rx="18" fill="url(#g)"/>
+        <circle cx="80" cy="68" r="42" fill="rgba(0,0,0,0.28)"/>
+        <text x="80" y="84" font-size="52" text-anchor="middle">${t.icon}</text>
+        <text x="80" y="136" font-family="sans-serif" font-weight="900" font-size="14" fill="#fff" text-anchor="middle">${t.sub}</text>
+      </svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
 
     function obtenerCupoPum() {
       const hoy = new Date().toISOString().slice(0, 10);
@@ -401,7 +419,7 @@
       reg.acumulado = Number((reg.toques * 0.1).toFixed(1));
       if (reg.toques % 10 === 0) {
         estado.monedas += 1;
-        await guardarSaldoDB();
+        await guardarPerfilDB();
         mostrarComic("+1 🪙 PUM!");
       } else {
         mostrarComic(`💥 PUM ${reg.toques}/100`);
@@ -438,20 +456,39 @@
           : `🛑 ${item.nombre}: 0 / 30 (próximos 30 en ${mins} min)`;
       });
     }
-
-    async function guardarSaldoDB() {
+    async function guardarPerfilDB() {
+      localStorage.setItem(`perfil_tg_${userTg.id}`, JSON.stringify({
+        monedas: estado.monedas,
+        liderId: estado.lider ? estado.lider.id : null,
+        mazoActivo: estado.mazoActivo,
+        inventario: estado.inventario
+      }));
       if (!db) return;
-      await db.from("jugadores").update({ monedas_juego: estado.monedas }).eq("telegram_id", userTg.id);
+      await db.from("jugadores").update({
+        monedas_juego: estado.monedas,
+        lider_id: estado.lider ? estado.lider.id : null,
+        mazo_activo: estado.mazoActivo,
+        inventario: estado.inventario
+      }).eq("telegram_id", userTg.id);
     }
 
     async function iniciarApp() {
       document.getElementById("uiNombreUser").innerText = userTg.username ? `@${userTg.username}` : (userTg.first_name || "Jugador");
       document.getElementById("cfgUserId").innerText = userTg.id;
+
+      document.querySelectorAll(".monster-pet img").forEach((img, idx) => {
+        img.onerror = () => { img.src = arteMonstruoSVG(idx + 1, ""); };
+        img.src = `cartas/lider_${idx + 1}.webp`;
+      });
+
       if (window.supabase) db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       renderLideres();
+
+      const cacheLocal = JSON.parse(localStorage.getItem(`perfil_tg_${userTg.id}`) || "null");
+
       if (db) {
         try {
-          const { data } = await db.from("jugadores").select("*").eq("telegram_id", userTg.id).single();
+          const { data } = await db.from("jugadores").select("*").eq("telegram_id", userTg.id).maybeSingle();
           if (!data) {
             await db.from("jugadores").insert({
               telegram_id: userTg.id,
@@ -461,19 +498,37 @@
             estado.monedas = MONEDAS_BIENVENIDA;
             abrirPantalla("lider");
           } else {
-            estado.monedas = Number(data.monedas_juego || 0);
-            if (MONEDAS_BIENVENIDA > 0 && estado.monedas < MONEDAS_BIENVENIDA) {
-              estado.monedas = MONEDAS_BIENVENIDA;
-              await guardarSaldoDB();
+            estado.monedas = Number(data.monedas_juego ?? MONEDAS_BIENVENIDA);
+            const liderGuardado = data.lider_id || cacheLocal?.liderId;
+            const mazoGuardado = (Array.isArray(data.mazo_activo) && data.mazo_activo.length >= 16)
+              ? data.mazo_activo
+              : (cacheLocal?.mazoActivo || []);
+            const invGuardado = (Array.isArray(data.inventario) && data.inventario.length >= 16)
+              ? data.inventario
+              : (cacheLocal?.inventario?.length >= 16 ? cacheLocal.inventario : [...mazoGuardado]);
+
+            estado.mazoActivo = mazoGuardado;
+            estado.inventario = invGuardado;
+            estado.lider = (window.TODAS_LAS_CARTAS || []).find(c => c.id === liderGuardado) || null;
+
+            if (!estado.lider || estado.mazoActivo.length < 16) {
+              abrirPantalla("lider");
+            } else {
+              await guardarPerfilDB();
             }
-            estado.mazoActivo = Array.isArray(data.mazo_activo) ? data.mazo_activo : [];
-            estado.inventario = [...estado.mazoActivo];
-            estado.lider = (window.TODAS_LAS_CARTAS || []).find(c => c.id === data.lider_id) || null;
-            if (!estado.lider) abrirPantalla("lider");
           }
           await cargarHistorialRetiros();
-        } catch (e) { abrirPantalla("lider"); }
-      } else { abrirPantalla("lider"); }
+        } catch (e) {
+          if (cacheLocal?.liderId) {
+            estado.lider = (window.TODAS_LAS_CARTAS || []).find(c => c.id === cacheLocal.liderId) || null;
+            estado.mazoActivo = cacheLocal.mazoActivo || [];
+            estado.inventario = cacheLocal.inventario || [];
+            estado.monedas = cacheLocal.monedas ?? MONEDAS_BIENVENIDA;
+          } else {
+            abrirPantalla("lider");
+          }
+        }
+      }
       actualizarUI();
     }
 
@@ -482,7 +537,9 @@
       document.getElementById("uiMonedas").innerText = estado.monedas.toLocaleString();
       document.getElementById("uiContadorCartas").innerText = `🃏 ${estado.inventario.length} / ${totalCartas} Cartas`;
       if (estado.lider) {
-        document.getElementById("uiAvatar").src = estado.lider.img;
+        const av = document.getElementById("uiAvatar");
+        av.onerror = () => { av.src = arteMonstruoSVG(estado.lider.id, estado.lider.nombre); };
+        av.src = estado.lider.img;
         document.getElementById("uiLiderNombre").innerText = `👑 ${estado.lider.nombre}`;
       }
       document.getElementById("hpMioTxt").innerText = `${estado.hpMio} HP`;
@@ -518,7 +575,7 @@
       const lideres = (window.TODAS_LAS_CARTAS || []).filter(c => c.origen === "lider");
       document.getElementById("listaLideres").innerHTML = lideres.map(l => `
         <div class="lider-card">
-          <img src="${l.img}" style="width:100%; height:90px; object-fit:cover; border-radius:8px; border:2px solid #000" onerror="this.src='https://placehold.co{encodeURIComponent(l.nombre)}'"/>
+          <img src="${l.img}" style="width:100%; height:95px; object-fit:cover; border-radius:8px; border:2px solid #000" onerror="this.onerror=null; this.src=arteMonstruoSVG(${l.id}, '${l.nombre}')"/>
           <div style="font-weight:900; font-size:13px; margin:4px 0">${l.nombre}</div>
           <div style="font-size:10px; margin-bottom:6px">${l.pasiva}</div>
           <button class="btn-wacky btn-green" style="width:100%; font-size:11px" onclick="elegirLider(${l.id})">Elegir</button>
@@ -532,17 +589,18 @@
       const regalo15 = Array.from({ length: 15 }, () => comunes[Math.floor(Math.random() * comunes.length)].id);
       estado.inventario = [id, ...regalo15];
       estado.mazoActivo = [...estado.inventario];
-      if (db) await db.from("jugadores").update({ lider_id: id, mazo_activo: estado.mazoActivo }).eq("telegram_id", userTg.id);
-      mostrarComic("¡+16 CARTAS LISTAS!");
+      await guardarPerfilDB();
+      mostrarComic("¡+16 CARTAS GUARDADAS!");
       abrirPantalla("pum");
       actualizarUI();
     }
-
     async function buscarPartida(modo, apuesta) {
       if (!apuesta || apuesta < 1) return alert("Escribe una apuesta válida (desde 1 🪙 en adelante).");
       if (estado.monedas < apuesta) return alert("No tienes suficientes monedas. Usa '+ Comprar' o el botón PUM.");
+
       estado.monedas -= apuesta;
-      await guardarSaldoDB();
+      estado.apuestaActual = apuesta;
+      await guardarPerfilDB();
       actualizarUI();
 
       let restante = modo === "pvp_1v1" ? 60 : 90;
@@ -551,36 +609,43 @@
       clearInterval(estado.timerBusqueda);
 
       if (db && modo === "pvp_1v1") {
-        try {
-          const { data: salas } = await db.from("salas_pvp")
-            .select("*")
-            .eq("estado", "esperando")
-            .eq("apuesta", apuesta)
-            .neq("jugador1_id", userTg.id)
-            .limit(1);
+        const { data: salas } = await db.from("salas_pvp")
+          .select("*")
+          .eq("estado", "esperando")
+          .eq("apuesta", apuesta)
+          .neq("jugador1_id", userTg.id)
+          .order("id", { ascending: true })
+          .limit(1);
 
-          if (salas && salas.length > 0) {
-            const sala = salas[0];
-            await db.from("salas_pvp").update({ jugador2_id: userTg.id, estado: "en_curso" }).eq("id", sala.id);
-            estado.salaActualId = sala.id;
+        if (salas && salas.length > 0) {
+          const sala = salas[0];
+          const { data: unida } = await db.from("salas_pvp")
+            .update({ jugador2_id: userTg.id, estado: "en_curso" })
+            .eq("id", sala.id)
+            .eq("estado", "esperando")
+            .select()
+            .maybeSingle();
+
+          if (unida) {
+            estado.salaActualId = unida.id;
             document.getElementById("boxBuscando").style.display = "none";
             return entrarMesaTeletransportada(apuesta, "Rival Conectado");
-          } else {
-            const { data: nueva } = await db.from("salas_pvp")
-              .insert({ jugador1_id: userTg.id, apuesta: apuesta, estado: "esperando" })
-              .select()
-              .single();
-            if (nueva) estado.salaActualId = nueva.id;
           }
-        } catch (e) {}
+        }
+
+        const { data: nueva } = await db.from("salas_pvp")
+          .insert({ jugador1_id: userTg.id, apuesta: apuesta, estado: "esperando" })
+          .select()
+          .single();
+        if (nueva) estado.salaActualId = nueva.id;
       }
 
       estado.timerBusqueda = setInterval(async () => {
         restante--;
         document.getElementById("txtTimerReembolso").innerText = `Reembolso automático si no entra nadie en: ${restante}s`;
 
-        if (db && estado.salaActualId && restante % 2 === 0) {
-          const { data: check } = await db.from("salas_pvp").select("*").eq("id", estado.salaActualId).single();
+        if (db && estado.salaActualId) {
+          const { data: check } = await db.from("salas_pvp").select("*").eq("id", estado.salaActualId).maybeSingle();
           if (check && check.estado === "en_curso" && check.jugador2_id) {
             clearInterval(estado.timerBusqueda);
             document.getElementById("boxBuscando").style.display = "none";
@@ -589,33 +654,36 @@
         }
 
         if (restante <= 0) {
-          clearInterval(estado.timerBusqueda);
-          if (db && estado.salaActualId) {
-            await db.from("salas_pvp").delete().eq("id", estado.salaActualId);
-            estado.salaActualId = null;
-          }
-          estado.monedas += apuesta;
-          await guardarSaldoDB();
-          document.getElementById("boxBuscando").style.display = "none";
-          actualizarUI();
-          alert("✅ No se conectó ningún rival a tiempo. Tus monedas fueron reembolsadas al 100%.");
+          await reembolsarBusquedaActual("✅ No se conectó ningún rival a tiempo. Tus monedas fueron reembolsadas al 100%.");
         }
       }, 1000);
     }
 
-    async function cancelarBusqueda() {
+    async function reembolsarBusquedaActual(mensaje) {
       clearInterval(estado.timerBusqueda);
       if (db && estado.salaActualId) {
         await db.from("salas_pvp").delete().eq("id", estado.salaActualId);
         estado.salaActualId = null;
       }
+      if (estado.apuestaActual > 0) {
+        estado.monedas += estado.apuestaActual;
+        estado.apuestaActual = 0;
+        await guardarPerfilDB();
+      }
       document.getElementById("boxBuscando").style.display = "none";
+      actualizarUI();
+      if (mensaje) alert(mensaje);
+    }
+
+    async function cancelarBusqueda() {
+      await reembolsarBusquedaActual("✅ Búsqueda cancelada. Tus monedas fueron reembolsadas al instante.");
     }
 
     function entrarMesaTeletransportada(apuesta, nombreRival) {
       const lista = window.TODAS_LAS_CARTAS || [];
       estado.hpMio = 25;
       estado.hpRival = 25;
+      estado.apuestaActual = 0;
       estado.boteCombate = Math.floor(apuesta * 2 * 0.90);
       document.getElementById("uiBoteCombate").innerText = estado.boteCombate.toLocaleString();
       document.getElementById("uiRivalNombre").innerText = `👹 ${nombreRival}`;
@@ -640,7 +708,7 @@
         const tClass = "t-" + u.terreno.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
         return `<div class="lane-slot ${tClass}" onclick="${esMio ? `activarFloop(${idx})` : ''}">
           <div class="board-unit ${u.floop ? 'floop-active' : ''}">
-            <img class="unit-art" src="${u.img}" onerror="this.src='https://placehold.co'"/>
+            <img class="unit-art" src="${u.img}" onerror="this.onerror=null; this.src=arteMonstruoSVG(${u.id}, '${u.nombre}')"/>
             <div class="unit-stats">⚔️${u.atk} ❤️${u.def}</div>
           </div></div>`;
       }).join("");
@@ -678,7 +746,7 @@
 
       if (estado.hpRival === 0) {
         estado.monedas += estado.boteCombate;
-        await guardarSaldoDB();
+        await guardarPerfilDB();
         if (db && estado.salaActualId) {
           await db.from("salas_pvp").update({ estado: "finalizada", ganador_id: userTg.id }).eq("id", estado.salaActualId);
           estado.salaActualId = null;
@@ -692,15 +760,16 @@
     async function inscribirTorneo() {
       if (estado.monedas < 10000) return alert("El Torneo Semanal cuesta 10,000 🪙 ($1.00 USD).");
       estado.monedas -= 10000;
-      await guardarSaldoDB();
+      await guardarPerfilDB();
       actualizarUI();
       alert("✅ Inscrito en el Torneo Semanal. Si el viernes hay menos de 60 jugadores, recibirás reembolso automático.");
     }
 
-    function autoArmar4en4() {
+    async function autoArmar4en4() {
       const lista = window.TODAS_LAS_CARTAS || [];
       const propias = estado.inventario.map(id => lista.find(c => c.id === id)).filter(Boolean);
       estado.mazoActivo = propias.slice(0, 16).map(c => c.id);
+      await guardarPerfilDB();
       mostrarComic("¡MAZO 4 EN 4!");
       renderColeccion();
     }
@@ -712,7 +781,7 @@
       document.getElementById("countPila2").innerText = Math.max(0, propias.length - estado.mazoActivo.length);
       document.getElementById("gridColeccion").innerHTML = propias.map(c => `
         <div class="card-mini">
-          <img src="${c.img}" onerror="this.src='https://placehold.co'"/>
+          <img src="${c.img}" onerror="this.onerror=null; this.src=arteMonstruoSVG(${c.id}, '${c.nombre}')"/>
           <div style="font-size:10px; font-weight:bold">${c.nombre}</div>
           <small style="color:var(--gold)">${c.origen === 'torneo' ? '🏆 Torneo' : (c.origen === 'lider' ? '👑 Líder' : '📦 Sobre')}</small>
         </div>`).join("");
@@ -728,7 +797,7 @@
         estado.inventario.push(elegida.id);
         nuevas.push(elegida.nombre);
       }
-      await guardarSaldoDB();
+      await guardarPerfilDB();
       mostrarComic("¡SOBRE ABIERTO!");
       actualizarUI();
       alert("🎉 Obtuviste:\n• " + nuevas.join("\n• "));
@@ -740,7 +809,7 @@
       reg.usados += 1;
       localStorage.setItem(`cupo_red_${red}`, JSON.stringify(reg));
       estado.monedas += premio;
-      await guardarSaldoDB();
+      await guardarPerfilDB();
       mostrarComic(`+${premio} 🪙!`);
       actualizarUI();
     }
@@ -798,7 +867,7 @@
       if (!monto || monto < 10000) return alert("El retiro mínimo semanal es de 10,000 🪙 ($1.00 USD).");
       if (monto > estado.monedas) return alert("No tienes suficientes monedas en tu saldo.");
       estado.monedas -= monto;
-      await guardarSaldoDB();
+      await guardarPerfilDB();
       const usd = (monto / 10000).toFixed(2);
       estado.historialRetiros.unshift({ monto_usd: usd, monedas_retiradas: monto, estado: "pendiente" });
       if (db) await db.from("retiros_semanales").insert({ telegram_id: userTg.id, monedas_retiradas: monto, monto_usd: usd, billetera_destino: wallet, estado: "pendiente" });
