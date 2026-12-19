@@ -17,25 +17,41 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Trebuchet MS', 'Comic Sans MS', sans-serif; user-select: none; }
     body {
       margin: 0; padding: 0; min-height: 100vh; background-color: #2e1065;
-      background-image: linear-gradient(to bottom, rgba(20, 14, 10, 0.25), rgba(20, 14, 10, 0.50)), url('./adventure-time-finn.webp');
-      background-size: cover; background-position: 50% 65%; background-repeat: no-repeat; background-attachment: fixed;
-      color: #fff; overflow-x: hidden; padding-bottom: 82px;
+      background-image: linear-gradient(to bottom, rgba(20, 14, 10, 0.25), rgba(20, 14, 10, 0.55)), url('./adventure-time-finn.webp');
+      background-size: cover; background-position: 50% 25%; background-repeat: no-repeat; background-attachment: fixed;
+      color: #fff; overflow-x: hidden; padding-bottom: 78px;
     }
-    .corner-monster {
-      position: fixed; bottom: 56px; width: 76px; height: 76px; object-fit: cover;
-      border-radius: 16px; border: 3px solid #1a110b; z-index: 40; pointer-events: none;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.6); opacity: 0.94;
+    body.en-batalla { padding-bottom: 10px; background-image: radial-gradient(circle, #3d1e0a 0%, #120904 100%); }
+    body.en-batalla .hud-top, body.en-batalla .nav-bar { display: none !important; }
+    .hud-top {
+      background: linear-gradient(180deg, rgba(42, 24, 12, 0.96), rgba(26, 15, 8, 0.96));
+      border-bottom: 3px solid var(--ink); padding: 6px 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      position: sticky; top: 0; z-index: 60; box-shadow: 0 4px 10px rgba(0,0,0,0.6);
     }
-    .corner-left { left: 6px; transform: rotate(-6deg); }
-    .corner-right { right: 6px; transform: rotate(6deg); }
-    .top-bar {
-      background: linear-gradient(180deg, #6b3816, #432009); border-bottom: 3px solid var(--ink);
-      padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 50; box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    .player-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(68, 39, 19, 0.9); border: 2px solid var(--gold);
+      border-radius: 20px; padding: 2px 8px 2px 3px; max-width: 50%;
     }
-    .saldo-pill {
-      background: rgba(26, 17, 11, 0.88); border: 2px solid var(--gold); border-radius: 14px 6px 14px 6px;
-      padding: 4px 9px; font-weight: 900; font-size: 12px; display: flex; align-items: center; gap: 4px; transform: rotate(-1deg);
+    .player-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); background: #1a110b; flex-shrink: 0; }
+    .player-info { overflow: hidden; line-height: 1.15; }
+    .player-name { font-size: 11px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-cards { font-size: 10px; font-weight: 800; color: var(--gold); }
+    .wallet-badge {
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(20, 14, 10, 0.92); border: 2px solid var(--gold);
+      border-radius: 20px; padding: 3px 4px 3px 9px; font-weight: 900; font-size: 12px;
+    }
+    .btn-plus {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid #000;
+      background: var(--green); color: #000; font-weight: 900; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .btn-gear {
+      width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--gold);
+      background: #4a250d; color: var(--gold); font-size: 15px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
     .btn-wacky {
       background: linear-gradient(180deg, #ffeaa7, #fdcb6e); color: #1a110b;
@@ -50,19 +66,53 @@
     .btn-blue { background: linear-gradient(180deg, #74b9ff, #0984e3); color: #fff; text-shadow: 1px 1px 0 #000; }
     .btn-red { background: linear-gradient(180deg, #ff7675, #d63031); color: #fff; text-shadow: 1px 1px 0 #000; }
     .btn-purple { background: linear-gradient(180deg, #a29bfe, #6c5ce7); color: #fff; text-shadow: 1px 1px 0 #000; }
-    .btn-pum {
-      background: radial-gradient(circle, #ffdd59 10%, #ff5e57 65%, #ff3f34 100%);
-      color: #fff; text-shadow: 2px 2px 0 #000; border: 3px solid #000;
-      border-radius: 24px 10px 26px 12px; padding: 10px 16px; font-size: 14px; font-weight: 900;
-      box-shadow: 0 5px 0 #000, 0 0 14px rgba(255, 221, 89, 0.8); cursor: pointer;
-      transform: rotate(-3deg); animation: pulsePum 1.6s infinite ease-in-out;
+    .pum-house {
+      position: relative; width: 100%; border-radius: 18px; overflow: hidden;
+      border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink);
+      background: url('./casa_pum.jpg') center/cover no-repeat, linear-gradient(180deg, #5c3518, #2d1606);
+      min-height: 365px; display: flex; flex-direction: column; justify-content: space-between; padding: 10px;
     }
-    .btn-pum:active { transform: scale(0.9) rotate(4deg); box-shadow: 0 1px 0 #000; }
-    @keyframes pulsePum { 0%, 100% { transform: rotate(-3deg) scale(1); } 50% { transform: rotate(-1deg) scale(1.05); } }
+    .monsters-stage { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: auto; margin-bottom: 10px; }
+    .monster-pet {
+      background: rgba(20, 14, 10, 0.78); border: 2px solid var(--gold); border-radius: 12px;
+      padding: 3px; text-align: center; animation: floatPet 2.2s infinite ease-in-out;
+    }
+    .monster-pet:nth-child(even) { animation-delay: 0.6s; }
+    .monster-pet img { width: 100%; height: 64px; object-fit: cover; border-radius: 8px; }
+    .monster-pet span { display: block; font-size: 9px; font-weight: 900; color: #ffeaa7; margin-top: 2px; }
+    @keyframes floatPet { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .btn-pum-big {
+      width: 100%; background: radial-gradient(circle, #ffdd59 10%, #ff5e57 65%, #ff3f34 100%);
+      color: #fff; text-shadow: 2px 2px 0 #000; border: 3.5px solid #000;
+      border-radius: 26px 12px 26px 12px; padding: 14px; font-size: 18px; font-weight: 900;
+      box-shadow: 0 6px 0 #000, 0 0 18px rgba(255, 221, 89, 0.85); cursor: pointer; transform: rotate(-1deg);
+    }
+    .btn-pum-big:active { transform: scale(0.95) rotate(1deg); box-shadow: 0 2px 0 #000; }
+    .battle-arena-full {
+      background: radial-gradient(circle, #a36836 0%, #5c3518 75%, #3b1e0a 100%);
+      border: 4px solid #1a110b; border-radius: 20px; padding: 10px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.85); min-height: 88vh;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .hero-hud { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.6); border: 2px solid #000; border-radius: 10px; padding: 6px 8px; font-size: 12px; }
+    .hp-bar { width: 105px; height: 12px; background: #222; border: 2px solid #000; border-radius: 8px; overflow: hidden; }
+    .hp-fill { height: 100%; background: var(--green); transition: width 0.3s; }
+    .lanes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+    .lane-slot { aspect-ratio: 3/4; border: 2.5px solid #000; border-radius: 10px; background: rgba(0,0,0,0.35); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+    .t-Campos-Dorados { background: linear-gradient(180deg, #f9ca24, #f0932b); }
+    .t-Llanuras-Azules { background: linear-gradient(180deg, #48dbfb, #0abde3); }
+    .t-Tierras-de-Magma { background: linear-gradient(180deg, #ff6b6b, #ee5253); }
+    .t-Pantano-Oscuro { background: linear-gradient(180deg, #5f27cd, #341f97); }
+    .t-Tierras-Dulces { background: linear-gradient(180deg, #ff9ff3, #f368e0); }
+    .t-Tierras-Aridas { background: linear-gradient(180deg, #eccc68, #ffa502); }
+    .board-unit { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 3px; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .board-unit.floop-active { transform: rotate(90deg) scale(0.88); filter: drop-shadow(0 0 8px #ffdd59); }
+    .unit-art { width: 88%; height: 64%; object-fit: cover; border-radius: 7px; border: 2px solid #000; background: #1e272e; }
+    .unit-stats { background: #000; color: #fff; font-size: 9px; font-weight: 900; padding: 2px 4px; border-radius: 5px; width: 96%; text-align: center; }
     .screen { display: none; padding: 10px; max-width: 480px; margin: 0 auto; position: relative; z-index: 45; }
     .screen.active { display: block; }
     .panel {
-      background: rgba(30, 22, 16, 0.84); backdrop-filter: blur(5px);
+      background: rgba(30, 22, 16, 0.88); backdrop-filter: blur(5px);
       border: 3px solid var(--ink); border-radius: 18px 10px 18px 10px;
       padding: 12px; margin-bottom: 10px; box-shadow: 0 5px 0 var(--ink);
     }
@@ -71,45 +121,15 @@
       border-radius: 10px; padding: 4px 10px; display: inline-block; margin-bottom: 6px;
       font-size: 13px; font-weight: 900; color: #ffdd59; text-shadow: 1.5px 1.5px 0 #000; transform: rotate(-1deg);
     }
-    .arena-table {
-      background: radial-gradient(circle, rgba(163, 104, 54, 0.92) 0%, rgba(92, 53, 24, 0.95) 100%);
-      border: 3px solid var(--ink); border-radius: 18px; padding: 8px; box-shadow: 0 6px 0 var(--ink);
-    }
-    .hero-hud {
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(0,0,0,0.55); border: 2px solid var(--ink); border-radius: 10px;
-      padding: 5px 8px; margin-bottom: 6px; font-size: 12px;
-    }
-    .hp-bar { width: 100px; height: 12px; background: #222; border: 2px solid #000; border-radius: 8px; overflow: hidden; }
-    .hp-fill { height: 100%; background: var(--green); transition: width 0.3s; }
-    .lanes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 6px 0; }
-    .lane-slot {
-      aspect-ratio: 3/4; border: 2.5px dashed rgba(255,255,255,0.5); border-radius: 10px;
-      background: rgba(0,0,0,0.3); display: flex; flex-direction: column;
-      align-items: center; justify-content: center; position: relative; overflow: hidden;
-    }
-    .t-Campos-Dorados { background: linear-gradient(180deg, #f9ca24, #f0932b); border-style: solid; border-color: #000; }
-    .t-Llanuras-Azules { background: linear-gradient(180deg, #48dbfb, #0abde3); border-style: solid; border-color: #000; }
-    .t-Tierras-de-Magma { background: linear-gradient(180deg, #ff6b6b, #ee5253); border-style: solid; border-color: #000; }
-    .t-Pantano-Oscuro { background: linear-gradient(180deg, #5f27cd, #341f97); border-style: solid; border-color: #000; }
-    .t-Tierras-Dulces { background: linear-gradient(180deg, #ff9ff3, #f368e0); border-style: solid; border-color: #000; }
-    .t-Tierras-Aridas { background: linear-gradient(180deg, #eccc68, #ffa502); border-style: solid; border-color: #000; }
-    .board-unit { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 3px; animation: idleBreathe 2s infinite ease-in-out; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .board-unit.floop-active { transform: rotate(90deg) scale(0.88); filter: drop-shadow(0 0 8px #ffdd59); }
-    .unit-art { width: 86%; height: 62%; object-fit: cover; border-radius: 7px; border: 2px solid #000; background: #1e272e; }
-    .unit-stats { background: #000; color: #fff; font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 5px; width: 95%; text-align: center; }
-    @keyframes idleBreathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
     .comic-pop {
-      position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%) scale(0);
+      position: fixed; top: 42%; left: 50%; transform: translate(-50%, -50%) scale(0);
       background: var(--gold); color: #000; border: 3px solid #000; padding: 8px 18px;
       font-size: 22px; font-weight: 900; border-radius: 18px 8px 18px 8px; z-index: 200;
       box-shadow: 0 5px 0 #000; pointer-events: none; transition: transform 0.2s;
     }
     .comic-pop.show { transform: translate(-50%, -50%) scale(1.1) rotate(-4deg); }
-    .hand-row { display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px; }
-    .card-mini { min-width: 80px; max-width: 80px; background: #2f3640; border: 2.5px solid #000; border-radius: 10px; padding: 4px; text-align: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 3px 0 #000; }
-    .card-mini.selected { transform: translateY(-8px); border-color: var(--gold); }
-    .card-mini img { width: 100%; height: 58px; object-fit: cover; border-radius: 6px; background: #111; }
+    .card-mini { background: #2f3640; border: 2.5px solid #000; border-radius: 10px; padding: 4px; text-align: center; box-shadow: 0 3px 0 #000; }
+    .card-mini img { width: 100%; height: 62px; object-fit: cover; border-radius: 6px; background: #111; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .lider-card { background: linear-gradient(145deg, #f6e58d, #f9ca24); color: #000; border: 3px solid #000; border-radius: 14px; padding: 8px; text-align: center; box-shadow: 0 4px 0 #000; }
@@ -121,41 +141,74 @@
 </head>
 <body>
   <div id="comicPop" class="comic-pop">¡FLOOP!</div>
-  <img class="corner-monster corner-left" src="cartas/lider_1.webp" onerror="this.style.display='none'" />
-  <img class="corner-monster corner-right" src="cartas/lider_2.webp" onerror="this.style.display='none'" />
 
-  <div class="top-bar">
-    <div class="saldo-pill">🪙 <span id="uiSaldoJuego">0</span> <small style="color:#ccc">(Juego)</small></div>
-    <div class="saldo-pill" style="border-color:var(--green)">💵 <span id="uiSaldoRetiro">0</span> <small style="color:var(--green)">(Retiro)</small></div>
-    <button class="btn-wacky btn-green" onclick="abrirPantalla('recarga')">+ Comprar</button>
-  </div>
+  <header class="hud-top">
+    <div class="player-badge">
+      <img id="uiAvatar" class="player-avatar" src="cartas/lider_1.webp" onerror="this.src='https://placehold.co'" />
+      <div class="player-info">
+        <div id="uiNombreUser" class="player-name">Jugador</div>
+        <div id="uiContadorCartas" class="player-cards">🃏 0 / 237 Cartas</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px">
+      <div class="wallet-badge">
+        <span>🪙 <span id="uiMonedas">0</span></span>
+        <button class="btn-plus" onclick="abrirPantalla('recarga')">+</button>
+      </div>
+      <button class="btn-gear" onclick="abrirPantalla('config')">⚙️</button>
+    </div>
+  </header>
 
   <div id="scr-lider" class="screen">
     <div class="panel" style="text-align:center">
       <div class="wood-sign">👑 ¡Elige tu Monstruo Líder!</div>
-      <p style="font-size:12px; margin-bottom:10px">Recibes tu <b>Líder Holográfico</b> + <b>15 cartas comunes al azar</b> (Mazo mínimo de 16 listo).</p>
+      <p style="font-size:12px; margin-bottom:10px">Recibes tu <b>Líder Elemental</b> + <b>15 cartas comunes al azar</b> (Mazo mínimo de 16 listo).</p>
       <div id="listaLideres" class="grid-2"></div>
     </div>
   </div>
 
-  <div id="scr-jugar" class="screen active">
+  <div id="scr-pum" class="screen active">
+    <div class="pum-house">
+      <div style="text-align:center">
+        <div class="wood-sign">🏡 Casa Elemental · Reto Diario PUM</div>
+        <div id="txtCupoPum" style="background:rgba(0,0,0,0.75); border:2px solid var(--gold); border-radius:10px; padding:4px 8px; font-size:11px; color:#ffeaa7; font-weight:bold">
+          Hoy: 100 / 100 toques (10 🪙 = $0.001 USD)
+        </div>
+      </div>
+
+      <div class="monsters-stage">
+        <div class="monster-pet">
+          <img src="cartas/lider_1.webp" onerror="this.src='https://placehold.co'" />
+          <span>🔥 Magma</span>
+        </div>
+        <div class="monster-pet">
+          <img src="cartas/lider_2.webp" onerror="this.src='https://placehold.co'" />
+          <span>☁️ Nube</span>
+        </div>
+        <div class="monster-pet">
+          <img src="cartas/lider_3.webp" onerror="this.src='https://placehold.co'" />
+          <span>💎 Cristal</span>
+        </div>
+        <div class="monster-pet">
+          <img src="cartas/lider_4.webp" onerror="this.src='https://placehold.co'" />
+          <span>🦇 Oscuro</span>
+        </div>
+      </div>
+
+      <button class="btn-pum-big" onclick="tocarPum()">💥 ¡PUM! (+0.1 🪙)</button>
+    </div>
+  </div>
+
+  <div id="scr-jugar" class="screen">
     <div id="boxBuscando" class="panel" style="display:none; border-color:var(--gold); text-align:center">
       <h3 id="txtBuscando" style="font-size:14px">⏳ Buscando rival conectado...</h3>
       <p id="txtTimerReembolso" style="font-size:12px; color:var(--gold); margin:6px 0">Reembolso automático en: 60s</p>
-      <button class="btn-wacky btn-red" onclick="cancelarBusqueda()">Cancelar y Probar Arena</button>
-    </div>
-
-    <div class="panel" style="display:flex; justify-content:space-between; align-items:center; border-color:var(--gold)">
-      <div>
-        <div class="wood-sign" style="margin-bottom:2px">💥 Reto Diario PUM</div>
-        <div id="txtCupoPum" style="font-size:11px; color:#ffeaa7; font-weight:bold">Hoy: 100 / 100 toques (10 🪙 = $0.001)</div>
-      </div>
-      <button class="btn-pum" onclick="tocarPum()">💥 ¡PUM!</button>
+      <button class="btn-wacky btn-red" onclick="cancelarBusqueda()">Cancelar Búsqueda</button>
     </div>
 
     <div class="panel">
       <div class="wood-sign">⚔️ Duelo PvP 1 vs 1 (Sin Límites)</div>
-      <p style="font-size:11px; color:#eee; margin-bottom:8px">Ganador lleva <b>90%</b> · Batallas ilimitadas · Reembolso a los <b>60s</b> si no hay rival.</p>
+      <p style="font-size:11px; color:#eee; margin-bottom:8px">Dos jugadores reales · Ganador lleva <b>90%</b> · Reembolso a los <b>60s</b> si no hay rival.</p>
       <div class="grid-3">
         <button class="btn-wacky" onclick="buscarPartida('pvp_1v1', 100)">100 🪙<br><small>Novato</small></button>
         <button class="btn-wacky" onclick="buscarPartida('pvp_1v1', 250)">250 🪙<br><small>Aprendiz</small></button>
@@ -182,28 +235,31 @@
       <button class="btn-wacky btn-purple" style="width:100%" onclick="inscribirTorneo()">Inscribirse al Torneo (10,000 🪙)</button>
     </div>
   </div>
-
-  <div id="scr-arena" class="screen">
-    <div class="arena-table">
+  <div id="scr-combate" class="screen">
+    <div class="battle-arena-full">
       <div class="hero-hud">
-        <span>👹 Rival</span>
+        <span id="uiRivalNombre">👹 Rival PvP</span>
         <div class="hp-bar"><div id="hpRivalBar" class="hp-fill" style="width:100%; background:var(--red)"></div></div>
         <b id="hpRivalTxt">25 HP</b>
       </div>
+
       <div id="lanesRival" class="lanes-grid"></div>
-      <div style="text-align:center; font-size:10px; font-weight:900; color:var(--gold)">⚡ ENERGÍA: <span id="uiEnergia">3</span>/3 · TOCA TU CARTA EN MESA PARA GIRAR 90° (FLOOP)</div>
+
+      <div style="text-align:center; background:rgba(0,0,0,0.65); border-radius:10px; padding:5px; font-size:11px; font-weight:900; color:var(--gold)">
+        🏆 BOTE EN JUEGO: <span id="uiBoteCombate">180</span> 🪙 · TOCA TU CARTA PARA GIRAR 90° (FLOOP)
+      </div>
+
       <div id="lanesMio" class="lanes-grid"></div>
-      <div class="hero-hud" style="margin-top:6px; margin-bottom:0">
-        <span id="uiLiderNombre">👑 Tu Líder</span>
-        <div class="hp-bar"><div id="hpMioBar" class="hp-fill" style="width:100%"></div></div>
-        <b id="hpMioTxt">25 HP</b>
+
+      <div>
+        <div class="hero-hud" style="margin-bottom:8px">
+          <span id="uiLiderNombre">👑 Tu Mazo</span>
+          <div class="hp-bar"><div id="hpMioBar" class="hp-fill" style="width:100%"></div></div>
+          <b id="hpMioTxt">25 HP</b>
+        </div>
+        <button class="btn-wacky btn-red" style="width:100%; padding:12px; font-size:14px" onclick="ejecutarCombate()">⚔️ ¡ATACAR AL RIVAL!</button>
       </div>
     </div>
-    <div style="display:flex; gap:8px; margin-top:8px">
-      <button class="btn-wacky btn-red" style="flex:1" onclick="ejecutarCombate()">⚔️ ¡ATACAR!</button>
-      <button class="btn-wacky btn-blue" style="flex:1" onclick="robarCartaTurno()">🃏 Robar (1 ⚡)</button>
-    </div>
-    <div id="manoJugador" class="hand-row"></div>
   </div>
 
   <div id="scr-mazo" class="screen">
@@ -266,7 +322,7 @@
     </div>
     <div class="panel" style="border-color:var(--green)">
       <div class="wood-sign">💸 Retiro Semanal (USDT / TON)</div>
-      <p style="font-size:11px; margin-bottom:8px">Mínimo: <b>10,000 🪙 ($1.00 USD)</b> ganados · Se procesan semanalmente tras auditoría.</p>
+      <p style="font-size:11px; margin-bottom:8px">Mínimo: <b>10,000 🪙 ($1.00 USD)</b> · Se procesan semanalmente tras auditoría.</p>
       <input id="inpWallet" class="input-box" type="text" placeholder="Tu @usuario Telegram o Wallet TON/USDT" />
       <input id="inpMontoRetiro" class="input-box" type="number" placeholder="Cantidad en monedas (mín. 10000)" />
       <button class="btn-wacky btn-green" style="width:100%" onclick="solicitarRetiroSemanal()">Solicitar Retiro Semanal</button>
@@ -277,9 +333,25 @@
     </div>
   </div>
 
+  <div id="scr-config" class="screen">
+    <div class="panel">
+      <div class="wood-sign">⚙️ Configuración y Reglas</div>
+      <p style="font-size:12px; margin-bottom:8px"><b>ID Telegram:</b> <span id="cfgUserId">-</span></p>
+      <p style="font-size:12px; margin-bottom:8px"><b>Tasa Oficial:</b> 10,000 🪙 = $1.00 USD</p>
+      <p style="font-size:11px; color:#ddd; margin-bottom:10px">
+        • <b>Reto PUM:</b> 100 toques/día = 10 🪙 ($0.001 USD).<br>
+        • <b>Duelo PvP 1v1:</b> 90% ganador · Reembolso a los 60s.<br>
+        • <b>Mesa Relámpago (4):</b> 80% ganador · Reembolso a los 90s.<br>
+        • <b>Torneo Semanal:</b> 30% 1ro, 20% 2do + Carta Suprema c/2 semanas.
+      </p>
+      <button class="btn-wacky btn-blue" style="width:100%; margin-bottom:8px" onclick="abrirPantalla('lider')">👑 Cambiar Monstruo Líder</button>
+      <button class="btn-wacky" style="width:100%" onclick="abrirPantalla('pum')">⬅️ Volver a Casa PUM</button>
+    </div>
+  </div>
+
   <nav class="nav-bar">
-    <button class="nav-btn active" onclick="abrirPantalla('jugar', this)">⚔️<br>Jugar</button>
-    <button class="nav-btn" onclick="abrirPantalla('arena', this)">🏟️<br>Arena</button>
+    <button class="nav-btn active" onclick="abrirPantalla('pum', this)">💥<br>PUM</button>
+    <button class="nav-btn" onclick="abrirPantalla('jugar', this)">⚔️<br>Arena</button>
     <button class="nav-btn" onclick="abrirPantalla('mazo', this)">🃏<br>Mazo</button>
     <button class="nav-btn" onclick="abrirPantalla('tienda', this)">🎁<br>Sobres</button>
     <button class="nav-btn" onclick="abrirPantalla('recarga', this)">💰<br>Billetera</button>
@@ -287,19 +359,19 @@
   <script>
     const SUPABASE_URL = "https://hxukzpvfqzffamcpaubf.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_9AFPMvCly4lcWtCg412IQA_vTV8nm4_";
+    const MONEDAS_BIENVENIDA = 200; // <--- CAMBIA ESTE 200 POR 0 CUANDO TERMINES DE PROBAR
     const RICHADS_ACTIVE = false;
     const CPX_APP_ID = "PENDIENTE_CORREO_CPX";
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.expand(); tg.ready(); }
-    const userTg = tg?.initDataUnsafe?.user || { id: 999000111, username: "JugadorDemo" };
+    const userTg = tg?.initDataUnsafe?.user || { id: Math.floor(100000 + Math.random() * 900000), username: "JugadorDemo" };
     let db = null;
 
     let estado = {
-      monedasJuego: 1000, monedasRetiro: 0, lider: null, inventario: [], mazoActivo: [],
-      hpMio: 25, hpRival: 25, energia: 3, carrilesMios: [null, null, null, null],
-      carrilesRival: [null, null, null, null], mano: [], cartaSeleccionada: null, timerBusqueda: null,
-      historialRetiros: []
+      monedas: MONEDAS_BIENVENIDA, lider: null, inventario: [], mazoActivo: [],
+      hpMio: 25, hpRival: 25, carrilesMios: [], carrilesRival: [],
+      salaActualId: null, boteCombate: 0, timerBusqueda: null, historialRetiros: []
     };
 
     function obtenerCupoPum() {
@@ -318,19 +390,18 @@
       const reg = obtenerCupoPum();
       const disp = Math.max(0, 100 - reg.toques);
       el.innerText = disp > 0
-        ? `Hoy: ${disp} / 100 toques (${reg.acumulado} / 10 🪙 · $0.001)`
+        ? `Hoy: ${disp} / 100 toques (${reg.acumulado} / 10 🪙 · $0.001 USD)`
         : `✅ Completado hoy: 10 / 10 🪙 ($0.001 USD)`;
     }
 
-    function tocarPum() {
+    async function tocarPum() {
       const reg = obtenerCupoPum();
-      if (reg.toques >= 100) {
-        return alert("🛑 Ya completaste tus 100 toques PUM de hoy (10 🪙 = $0.001 USD). Vuelve mañana.");
-      }
+      if (reg.toques >= 100) return alert("🛑 Ya completaste tus 100 toques PUM de hoy (10 🪙 = $0.001 USD). Vuelve mañana.");
       reg.toques += 1;
       reg.acumulado = Number((reg.toques * 0.1).toFixed(1));
       if (reg.toques % 10 === 0) {
-        estado.monedasRetiro += 1;
+        estado.monedas += 1;
+        await guardarSaldoDB();
         mostrarComic("+1 🪙 PUM!");
       } else {
         mostrarComic(`💥 PUM ${reg.toques}/100`);
@@ -352,12 +423,11 @@
     }
 
     function actualizarContadoresRedes() {
-      const config = [
+      [
         { red: "monetag", elId: "txtCupoMonetag", nombre: "Monetag" },
         { red: "adsgram", elId: "txtCupoAdsgram", nombre: "AdsGram" },
         { red: "richads", elId: "txtCupoRichads", nombre: "RichAds" }
-      ];
-      config.forEach(item => {
+      ].forEach(item => {
         const el = document.getElementById(item.elId);
         if (!el) return;
         const reg = obtenerCupoRed(item.red);
@@ -369,18 +439,33 @@
       });
     }
 
+    async function guardarSaldoDB() {
+      if (!db) return;
+      await db.from("jugadores").update({ monedas_juego: estado.monedas }).eq("telegram_id", userTg.id);
+    }
+
     async function iniciarApp() {
+      document.getElementById("uiNombreUser").innerText = userTg.username ? `@${userTg.username}` : (userTg.first_name || "Jugador");
+      document.getElementById("cfgUserId").innerText = userTg.id;
       if (window.supabase) db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       renderLideres();
       if (db) {
         try {
           const { data } = await db.from("jugadores").select("*").eq("telegram_id", userTg.id).single();
           if (!data) {
-            await db.from("jugadores").insert({ telegram_id: userTg.id, username: userTg.username || "Player" });
+            await db.from("jugadores").insert({
+              telegram_id: userTg.id,
+              username: userTg.username || "Player",
+              monedas_juego: MONEDAS_BIENVENIDA
+            });
+            estado.monedas = MONEDAS_BIENVENIDA;
             abrirPantalla("lider");
           } else {
-            estado.monedasJuego = data.monedas_juego;
-            estado.monedasRetiro = data.monedas_retirables;
+            estado.monedas = Number(data.monedas_juego || 0);
+            if (MONEDAS_BIENVENIDA > 0 && estado.monedas < MONEDAS_BIENVENIDA) {
+              estado.monedas = MONEDAS_BIENVENIDA;
+              await guardarSaldoDB();
+            }
             estado.mazoActivo = Array.isArray(data.mazo_activo) ? data.mazo_activo : [];
             estado.inventario = [...estado.mazoActivo];
             estado.lider = (window.TODAS_LAS_CARTAS || []).find(c => c.id === data.lider_id) || null;
@@ -393,20 +478,24 @@
     }
 
     function actualizarUI() {
-      document.getElementById("uiSaldoJuego").innerText = estado.monedasJuego.toLocaleString();
-      document.getElementById("uiSaldoRetiro").innerText = estado.monedasRetiro.toLocaleString();
+      const totalCartas = (window.TODAS_LAS_CARTAS || []).length || 237;
+      document.getElementById("uiMonedas").innerText = estado.monedas.toLocaleString();
+      document.getElementById("uiContadorCartas").innerText = `🃏 ${estado.inventario.length} / ${totalCartas} Cartas`;
+      if (estado.lider) {
+        document.getElementById("uiAvatar").src = estado.lider.img;
+        document.getElementById("uiLiderNombre").innerText = `👑 ${estado.lider.nombre}`;
+      }
       document.getElementById("hpMioTxt").innerText = `${estado.hpMio} HP`;
       document.getElementById("hpRivalTxt").innerText = `${estado.hpRival} HP`;
       document.getElementById("hpMioBar").style.width = `${(estado.hpMio / 25) * 100}%`;
       document.getElementById("hpRivalBar").style.width = `${(estado.hpRival / 25) * 100}%`;
-      document.getElementById("uiEnergia").innerText = estado.energia;
-      if (estado.lider) document.getElementById("uiLiderNombre").innerText = `👑 ${estado.lider.nombre}`;
       actualizarTextoPum();
       actualizarContadoresRedes();
-      renderTablero(); renderMano(); renderRetiros();
+      renderRetiros();
     }
 
     function abrirPantalla(nombre, btn) {
+      document.body.classList.toggle("en-batalla", nombre === "combate");
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       const target = document.getElementById(`scr-${nombre}`);
       if (target) target.classList.add("active");
@@ -414,7 +503,6 @@
         document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
       }
-      if (nombre === "arena" && estado.mano.length === 0) iniciarDueloDemo();
       if (nombre === "mazo") renderColeccion();
       if (nombre === "tienda") actualizarContadoresRedes();
       if (nombre === "recarga") cargarHistorialRetiros();
@@ -446,24 +534,109 @@
       estado.mazoActivo = [...estado.inventario];
       if (db) await db.from("jugadores").update({ lider_id: id, mazo_activo: estado.mazoActivo }).eq("telegram_id", userTg.id);
       mostrarComic("¡+16 CARTAS LISTAS!");
-      abrirPantalla("jugar");
+      abrirPantalla("pum");
       actualizarUI();
     }
 
-    function iniciarDueloDemo() {
+    async function buscarPartida(modo, apuesta) {
+      if (!apuesta || apuesta < 1) return alert("Escribe una apuesta válida (desde 1 🪙 en adelante).");
+      if (estado.monedas < apuesta) return alert("No tienes suficientes monedas. Usa '+ Comprar' o el botón PUM.");
+      estado.monedas -= apuesta;
+      await guardarSaldoDB();
+      actualizarUI();
+
+      let restante = modo === "pvp_1v1" ? 60 : 90;
+      document.getElementById("boxBuscando").style.display = "block";
+      document.getElementById("txtBuscando").innerText = `⏳ Buscando rival real (${apuesta.toLocaleString()} 🪙)...`;
+      clearInterval(estado.timerBusqueda);
+
+      if (db && modo === "pvp_1v1") {
+        try {
+          const { data: salas } = await db.from("salas_pvp")
+            .select("*")
+            .eq("estado", "esperando")
+            .eq("apuesta", apuesta)
+            .neq("jugador1_id", userTg.id)
+            .limit(1);
+
+          if (salas && salas.length > 0) {
+            const sala = salas[0];
+            await db.from("salas_pvp").update({ jugador2_id: userTg.id, estado: "en_curso" }).eq("id", sala.id);
+            estado.salaActualId = sala.id;
+            document.getElementById("boxBuscando").style.display = "none";
+            return entrarMesaTeletransportada(apuesta, "Rival Conectado");
+          } else {
+            const { data: nueva } = await db.from("salas_pvp")
+              .insert({ jugador1_id: userTg.id, apuesta: apuesta, estado: "esperando" })
+              .select()
+              .single();
+            if (nueva) estado.salaActualId = nueva.id;
+          }
+        } catch (e) {}
+      }
+
+      estado.timerBusqueda = setInterval(async () => {
+        restante--;
+        document.getElementById("txtTimerReembolso").innerText = `Reembolso automático si no entra nadie en: ${restante}s`;
+
+        if (db && estado.salaActualId && restante % 2 === 0) {
+          const { data: check } = await db.from("salas_pvp").select("*").eq("id", estado.salaActualId).single();
+          if (check && check.estado === "en_curso" && check.jugador2_id) {
+            clearInterval(estado.timerBusqueda);
+            document.getElementById("boxBuscando").style.display = "none";
+            return entrarMesaTeletransportada(apuesta, "Rival Conectado");
+          }
+        }
+
+        if (restante <= 0) {
+          clearInterval(estado.timerBusqueda);
+          if (db && estado.salaActualId) {
+            await db.from("salas_pvp").delete().eq("id", estado.salaActualId);
+            estado.salaActualId = null;
+          }
+          estado.monedas += apuesta;
+          await guardarSaldoDB();
+          document.getElementById("boxBuscando").style.display = "none";
+          actualizarUI();
+          alert("✅ No se conectó ningún rival a tiempo. Tus monedas fueron reembolsadas al 100%.");
+        }
+      }, 1000);
+    }
+
+    async function cancelarBusqueda() {
+      clearInterval(estado.timerBusqueda);
+      if (db && estado.salaActualId) {
+        await db.from("salas_pvp").delete().eq("id", estado.salaActualId);
+        estado.salaActualId = null;
+      }
+      document.getElementById("boxBuscando").style.display = "none";
+    }
+
+    function entrarMesaTeletransportada(apuesta, nombreRival) {
       const lista = window.TODAS_LAS_CARTAS || [];
-      estado.hpMio = 25; estado.hpRival = 25; estado.energia = 3;
-      estado.carrilesMios = [null, null, null, null];
-      const pool = lista.filter(c => c.origen === "sobre" && c.tipo === "Criatura");
-      estado.carrilesRival = [{ ...pool[0], floop: false }, null, { ...pool[1], floop: false }, null];
-      const miMazo = estado.mazoActivo.map(cid => lista.find(c => c.id === cid)).filter(Boolean);
-      estado.mano = miMazo.length >= 4 ? miMazo.slice(0, 4) : [estado.lider || lista[0], pool[2], pool[3], pool[4]];
-      actualizarUI();
+      estado.hpMio = 25;
+      estado.hpRival = 25;
+      estado.boteCombate = Math.floor(apuesta * 2 * 0.90);
+      document.getElementById("uiBoteCombate").innerText = estado.boteCombate.toLocaleString();
+      document.getElementById("uiRivalNombre").innerText = `👹 ${nombreRival}`;
+
+      const poolCriaturas = lista.filter(c => c.tipo === "Criatura" && c.origen === "sobre");
+      const mis4 = estado.mazoActivo
+        .map(id => lista.find(c => c.id === id))
+        .filter(c => c && c.tipo === "Criatura")
+        .slice(0, 4);
+
+      estado.carrilesMios = Array.from({ length: 4 }, (_, i) => ({ ...(mis4[i] || poolCriaturas[i]), floop: false }));
+      estado.carrilesRival = Array.from({ length: 4 }, (_, i) => ({ ...poolCriaturas[(i + 5) % poolCriaturas.length], floop: false }));
+
+      renderTableroCombate();
+      abrirPantalla("combate");
+      mostrarComic("⚡ ¡TELETRANSPORTADO A LA MESA!");
     }
 
-    function renderTablero() {
+    function renderTableroCombate() {
       const renderSlots = (arr, esMio) => arr.map((u, idx) => {
-        if (!u) return `<div class="lane-slot" onclick="${esMio ? `colocarEnCarril(${idx})` : ''}"><span style="font-size:18px; opacity:0.5">${esMio ? '+' : '·'}</span></div>`;
+        if (!u) return `<div class="lane-slot"></div>`;
         const tClass = "t-" + u.terreno.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
         return `<div class="lane-slot ${tClass}" onclick="${esMio ? `activarFloop(${idx})` : ''}">
           <div class="board-unit ${u.floop ? 'floop-active' : ''}">
@@ -473,94 +646,63 @@
       }).join("");
       document.getElementById("lanesRival").innerHTML = renderSlots(estado.carrilesRival, false);
       document.getElementById("lanesMio").innerHTML = renderSlots(estado.carrilesMios, true);
+      actualizarUI();
     }
 
-    function renderMano() {
-      document.getElementById("manoJugador").innerHTML = estado.mano.map((c, idx) => `
-        <div class="card-mini ${estado.cartaSeleccionada === idx ? 'selected' : ''}" onclick="seleccionarCartaMano(${idx})">
-          <div style="font-size:10px; font-weight:900; color:var(--gold)">⚡${c.coste}</div>
-          <img src="${c.img}" onerror="this.src='https://placehold.co'"/>
-          <div style="font-size:10px; font-weight:bold; white-space:nowrap; overflow:hidden">${c.nombre}</div>
-          <div style="font-size:10px">⚔️${c.atk} ❤️${c.def}</div>
-        </div>`).join("");
-    }
-
-    function seleccionarCartaMano(idx) { estado.cartaSeleccionada = (estado.cartaSeleccionada === idx) ? null : idx; renderMano(); }
-
-    function colocarEnCarril(slotIdx) {
-      if (estado.cartaSeleccionada === null) return alert("Toca primero una carta de tu mano abajo.");
-      const carta = estado.mano[estado.cartaSeleccionada];
-      if (estado.energia < carta.coste) return alert("No tienes suficiente energía ⚡");
-      estado.energia -= carta.coste; estado.carrilesMios[slotIdx] = { ...carta, floop: false };
-      estado.mano.splice(estado.cartaSeleccionada, 1); estado.cartaSeleccionada = null;
-      mostrarComic("¡INVOCADO!"); actualizarUI();
-    }
-
-    function activarFloop(slotIdx) {
-      const u = estado.carrilesMios[slotIdx];
+    function activarFloop(idx) {
+      const u = estado.carrilesMios[idx];
       if (!u || u.floop) return;
-      u.floop = true; u.atk += 2; mostrarComic("¡FLOOP 90°!"); actualizarUI();
+      u.floop = true;
+      u.atk += 2;
+      mostrarComic("¡FLOOP 90° (+2 ATK)!");
+      renderTableroCombate();
     }
 
-    function robarCartaTurno() {
-      if (estado.energia < 1) return alert("Necesitas 1 ⚡");
-      estado.energia -= 1;
-      const pool = (window.TODAS_LAS_CARTAS || []).filter(c => c.origen === "sobre");
-      estado.mano.push(pool[Math.floor(Math.random() * pool.length)]); actualizarUI();
-    }
-
-    function ejecutarCombate() {
+    async function ejecutarCombate() {
       let danoTotal = 0;
       estado.carrilesMios.forEach((m, i) => {
         if (!m) return;
         const r = estado.carrilesRival[i];
-        const bonusLider = (estado.lider?.elemento === "Fuego" && m.terreno === "Tierras de Magma") ? 1 : 0;
-        const atkFinal = m.atk + bonusLider;
-        if (r) { r.def -= atkFinal; if (r.def <= 0) estado.carrilesRival[i] = null; }
-        else { danoTotal += atkFinal; }
+        if (r) {
+          r.def -= m.atk;
+          if (r.def <= 0) estado.carrilesRival[i] = null;
+        } else {
+          danoTotal += m.atk;
+        }
       });
-      estado.hpRival = Math.max(0, estado.hpRival - danoTotal); estado.energia = 3;
+      estado.carrilesRival.forEach(r => { if (r) estado.hpMio = Math.max(1, estado.hpMio - Math.max(1, Math.floor(r.atk / 2))); });
+      estado.hpRival = Math.max(0, estado.hpRival - danoTotal);
       estado.carrilesMios.forEach(m => { if (m) m.floop = false; });
       mostrarComic(danoTotal > 0 ? `¡-${danoTotal} HP!` : "¡CHOQUE!");
-      if (estado.hpRival === 0) alert("🏆 ¡Victoria en la Arena!");
-      actualizarUI();
-    }
+      renderTableroCombate();
 
-    async function buscarPartida(modo, apuesta) {
-      if (!apuesta || apuesta < 1) return alert("Escribe una apuesta válida (desde 1 🪙 en adelante).");
-      if (estado.monedasJuego < apuesta) return alert("No tienes suficientes monedas. Usa '+ Comprar' o mira un anuncio gratis.");
-      estado.monedasJuego -= apuesta; actualizarUI();
-      let restante = modo === "pvp_1v1" ? 60 : 90;
-      document.getElementById("boxBuscando").style.display = "block";
-      document.getElementById("txtBuscando").innerText = modo === "pvp_1v1" ? `⏳ Buscando rival (${apuesta.toLocaleString()} 🪙)...` : "⏳ Esperando 4 jugadores (2,500 🪙)...";
-      clearInterval(estado.timerBusqueda);
-      estado.timerBusqueda = setInterval(() => {
-        restante--;
-        document.getElementById("txtTimerReembolso").innerText = `Reembolso automático si no se llena en: ${restante}s`;
-        if (restante <= 0) {
-          clearInterval(estado.timerBusqueda); estado.monedasJuego += apuesta;
-          document.getElementById("boxBuscando").style.display = "none"; actualizarUI();
-          alert("✅ No hubo rivales conectados a tiempo. Tus monedas fueron reembolsadas al 100%.");
+      if (estado.hpRival === 0) {
+        estado.monedas += estado.boteCombate;
+        await guardarSaldoDB();
+        if (db && estado.salaActualId) {
+          await db.from("salas_pvp").update({ estado: "finalizada", ganador_id: userTg.id }).eq("id", estado.salaActualId);
+          estado.salaActualId = null;
         }
-      }, 1000);
+        alert(`🏆 ¡VICTORIA! Ganaste ${estado.boteCombate.toLocaleString()} 🪙. Regresando a tu Casa Elemental...`);
+        abrirPantalla("pum");
+        actualizarUI();
+      }
     }
 
-    function cancelarBusqueda() {
-      clearInterval(estado.timerBusqueda); document.getElementById("boxBuscando").style.display = "none";
-      iniciarDueloDemo(); abrirPantalla("arena");
-    }
-
-    function inscribirTorneo() {
-      if (estado.monedasJuego < 10000) return alert("El Torneo Semanal cuesta 10,000 🪙 ($1.00 USD).");
-      estado.monedasJuego -= 10000; actualizarUI();
-      alert("✅ Inscrito en el Torneo Semanal. Si el viernes hay menos de 60 jugadores, recibirás reembolso automático de tus 10,000 🪙.");
+    async function inscribirTorneo() {
+      if (estado.monedas < 10000) return alert("El Torneo Semanal cuesta 10,000 🪙 ($1.00 USD).");
+      estado.monedas -= 10000;
+      await guardarSaldoDB();
+      actualizarUI();
+      alert("✅ Inscrito en el Torneo Semanal. Si el viernes hay menos de 60 jugadores, recibirás reembolso automático.");
     }
 
     function autoArmar4en4() {
       const lista = window.TODAS_LAS_CARTAS || [];
       const propias = estado.inventario.map(id => lista.find(c => c.id === id)).filter(Boolean);
       estado.mazoActivo = propias.slice(0, 16).map(c => c.id);
-      mostrarComic("¡MAZO 4 EN 4!"); renderColeccion();
+      mostrarComic("¡MAZO 4 EN 4!");
+      renderColeccion();
     }
 
     function renderColeccion() {
@@ -569,57 +711,59 @@
       document.getElementById("countPila1").innerText = estado.mazoActivo.length;
       document.getElementById("countPila2").innerText = Math.max(0, propias.length - estado.mazoActivo.length);
       document.getElementById("gridColeccion").innerHTML = propias.map(c => `
-        <div class="card-mini" style="max-width:100%">
+        <div class="card-mini">
           <img src="${c.img}" onerror="this.src='https://placehold.co'"/>
           <div style="font-size:10px; font-weight:bold">${c.nombre}</div>
           <small style="color:var(--gold)">${c.origen === 'torneo' ? '🏆 Torneo' : (c.origen === 'lider' ? '👑 Líder' : '📦 Sobre')}</small>
         </div>`).join("");
     }
 
-    function abrirSobre(costo, cantidad) {
-      if (estado.monedasJuego < costo) return alert("Monedas insuficientes.");
-      estado.monedasJuego -= costo;
+    async function abrirSobre(costo, cantidad) {
+      if (estado.monedas < costo) return alert("Monedas insuficientes.");
+      estado.monedas -= costo;
       const poolTienda = (window.TODAS_LAS_CARTAS || []).filter(c => c.origen === "sobre");
       const nuevas = [];
       for (let i = 0; i < cantidad; i++) {
         const elegida = poolTienda[Math.floor(Math.random() * poolTienda.length)];
-        estado.inventario.push(elegida.id); nuevas.push(elegida.nombre);
+        estado.inventario.push(elegida.id);
+        nuevas.push(elegida.nombre);
       }
-      mostrarComic("¡SOBRE ABIERTO!"); actualizarUI();
+      await guardarSaldoDB();
+      mostrarComic("¡SOBRE ABIERTO!");
+      actualizarUI();
       alert("🎉 Obtuviste:\n• " + nuevas.join("\n• "));
     }
 
-    function completarVistaRed(red, premio) {
+    async function completarVistaRed(red, premio) {
       const reg = obtenerCupoRed(red);
       if (reg.usados >= 30) { actualizarContadoresRedes(); return alert("🛑 Límite de 30 anuncios cada 4h alcanzado en esta red."); }
       reg.usados += 1;
       localStorage.setItem(`cupo_red_${red}`, JSON.stringify(reg));
-      estado.monedasRetiro += premio;
+      estado.monedas += premio;
+      await guardarSaldoDB();
       mostrarComic(`+${premio} 🪙!`);
       actualizarUI();
     }
 
     function verAnuncioRed(red, premio) {
       const reg = obtenerCupoRed(red);
-      if (reg.usados >= 30) return alert(`🛑 Ya viste los 30 anuncios de ${red.toUpperCase()} en estas 4 horas. Usa otra red o espera el reinicio.`);
+      if (reg.usados >= 30) return alert(`🛑 Ya viste los 30 anuncios de ${red.toUpperCase()} en estas 4 horas.`);
       if (red === "monetag") {
-        if (typeof show_12474429 === "function") {
-          show_12474429().then(() => completarVistaRed("monetag", premio)).catch(() => completarVistaRed("monetag", premio));
-        } else { completarVistaRed("monetag", premio); }
+        if (typeof show_12474429 === "function") show_12474429().then(() => completarVistaRed("monetag", premio)).catch(() => completarVistaRed("monetag", premio));
+        else completarVistaRed("monetag", premio);
       } else if (red === "adsgram") {
         const ctrl = window.Adsgram ? window.Adsgram.init({ blockId: "65215" }) : null;
-        if (ctrl) {
-          ctrl.show().then(() => completarVistaRed("adsgram", premio)).catch(() => completarVistaRed("adsgram", premio));
-        } else { completarVistaRed("adsgram", premio); }
+        if (ctrl) ctrl.show().then(() => completarVistaRed("adsgram", premio)).catch(() => completarVistaRed("adsgram", premio));
+        else completarVistaRed("adsgram", premio);
       } else if (red === "richads") {
-        if (!RICHADS_ACTIVE) return alert("RichAds se activará apenas aprueben tu solicitud en su panel (ya tiene su límite de 30 cada 4h listo).");
+        if (!RICHADS_ACTIVE) return alert("RichAds se activará apenas aprueben tu solicitud en su panel.");
         completarVistaRed("richads", premio);
       }
     }
 
     function abrirEncuestasCPX() {
-      if (CPX_APP_ID === "PENDIENTE_CORREO_CPX") return alert("Las encuestas CPX (50% de pago · +250 a 5,000 🪙) se activarán apenas nos respondan tu correo de verificación.");
-      window.open(`https://cpx-research.com{CPX_APP_ID}&ext_user_id=${userTg.id}`, "_blank");
+      if (CPX_APP_ID === "PENDIENTE_CORREO_CPX") return alert("Las encuestas CPX (50% de pago) se activarán apenas nos respondan tu correo.");
+      window.open(`https://offers.cpx-research.com/index.php?app_id=${CPX_APP_ID}&ext_user_id=${userTg.id}`, "_blank");
     }
 
     function iniciarRecarga(usd, monedas) {
@@ -652,8 +796,9 @@
       const monto = parseInt(document.getElementById("inpMontoRetiro").value, 10);
       if (!wallet) return alert("Escribe tu @usuario de Telegram o dirección USDT/TON.");
       if (!monto || monto < 10000) return alert("El retiro mínimo semanal es de 10,000 🪙 ($1.00 USD).");
-      if (monto > estado.monedasRetiro) return alert("No tienes suficientes monedas retirables ganadas.");
-      estado.monedasRetiro -= monto;
+      if (monto > estado.monedas) return alert("No tienes suficientes monedas en tu saldo.");
+      estado.monedas -= monto;
+      await guardarSaldoDB();
       const usd = (monto / 10000).toFixed(2);
       estado.historialRetiros.unshift({ monto_usd: usd, monedas_retiradas: monto, estado: "pendiente" });
       if (db) await db.from("retiros_semanales").insert({ telegram_id: userTg.id, monedas_retiradas: monto, monto_usd: usd, billetera_destino: wallet, estado: "pendiente" });
