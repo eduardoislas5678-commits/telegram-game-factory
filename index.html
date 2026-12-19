@@ -464,12 +464,15 @@
         inventario: estado.inventario
       }));
       if (!db) return;
-      await db.from("jugadores").update({
+            await db.from("jugadores").upsert({
+        telegram_id: userTg.id,
+        username: userTg.username || "Player",
         monedas_juego: estado.monedas,
         lider_id: estado.lider ? estado.lider.id : null,
         mazo_activo: estado.mazoActivo,
         inventario: estado.inventario
-      }).eq("telegram_id", userTg.id);
+      }, { onConflict: "telegram_id" });
+
     }
 
     async function iniciarApp() {
