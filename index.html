@@ -654,6 +654,22 @@
       abrirPantalla("pum");
       actualizarUI();
     }
+        function arteCartaSVG(c) {
+      if (!c) return "";
+      const esEdificio = c.tipo === "Edificio";
+      const esHechizo = c.tipo === "Hechizo";
+      const icon = esEdificio ? "🏰" : (esHechizo ? "✨" : (c.terreno?.includes("Magma") ? "🔥" : (c.terreno?.includes("Azules") ? "💧" : (c.terreno?.includes("Oscuro") ? "🦇" : "🐉"))));
+      const bg1 = esEdificio ? "#7f8c8d" : (esHechizo ? "#9b59b6" : "#e67e22");
+      const bg2 = esEdificio ? "#2c3e50" : (esHechizo ? "#4a235a" : "#8e2800");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 100">
+        <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
+        <rect width="140" height="100" fill="url(#cg)"/>
+        <circle cx="70" cy="46" r="30" fill="rgba(0,0,0,0.28)"/>
+        <text x="70" y="60" font-size="38" text-anchor="middle">${icon}</text>
+      </svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
     async function buscarPartida(modo, apuesta) {
       if (!apuesta || apuesta < 1) return alert("Escribe una apuesta válida (desde 1 🪙 en adelante).");
       if (estado.monedas < apuesta) return alert("No tienes suficientes monedas. Usa '+ Comprar' o el botón PUM.");
@@ -679,8 +695,16 @@
 
         if (salas && salas.length > 0) {
           const sala = salas[0];
+          const misIniciales = prepararCartasIniciales();
           const { data: unida } = await db.from("salas_pvp")
-            .update({ jugador2_id: userTg.id, estado: "en_curso" })
+            .update({
+              jugador2_id: userTg.id,
+              estado: "en_curso",
+              turno_de: sala.jugador1_id,
+              hp_j1: 25,
+              hp_j2: 25,
+              tablero_j2: misIniciales.mesa
+            })
             .eq("id", sala.id)
             .eq("estado", "esperando")
             .select()
@@ -688,16 +712,33 @@
 
           if (unida) {
             estado.salaActualId = unida.id;
+            estado.esJugador1 = false;
+            estado.manoMio = misIniciales.mano;
+            estado.cartaSeleccionada = null;
             document.getElementById("boxBuscando").style.display = "none";
-            return entrarMesaTeletransportada(apuesta, "Rival Conectado");
+            return entrarMesaTeletransportada(apuesta, "Jugador 1", unida);
           }
         }
 
+        const misIniciales = prepararCartasIniciales();
         const { data: nueva } = await db.from("salas_pvp")
-          .insert({ jugador1_id: userTg.id, apuesta: apuesta, estado: "esperando" })
+          .insert({
+            jugador1_id: userTg.id,
+            apuesta: apuesta,
+            estado: "esperando",
+            turno_de: userTg.id,
+            hp_j1: 25,
+            hp_j2: 25,
+            tablero_j1: misIniciales.mesa
+          })
           .select()
           .single();
-        if (nueva) estado.salaActualId = nueva.id;
+        if (nueva) {
+          estado.salaActualId = nueva.id;
+          estado.esJugador1 = true;
+          estado.manoMio = misIniciales.mano;
+          estado.cartaSeleccionada = null;
+        }
       }
 
       estado.timerBusqueda = setInterval(async () => {
@@ -709,7 +750,7 @@
           if (check && check.estado === "en_curso" && check.jugador2_id) {
             clearInterval(estado.timerBusqueda);
             document.getElementById("boxBuscando").style.display = "none";
-            return entrarMesaTeletransportada(apuesta, "Rival Conectado");
+            return entrarMesaTeletransportada(apuesta, "Jugador 2", check);
           }
         }
 
@@ -719,6 +760,21 @@
       }, 1000);
     }
 
+    function prepararCartasIniciales() {
+      const lista = window.TODAS_LAS_CARTAS || [];
+      const pool = lista.filter(c => c.origen === "sobre");
+      const mazo = estado.mazoActivo.map(id => lista.find(c => c.id === id)).filter(Boolean);
+      const criaturas = mazo.filter(c => c.tipo === "Criatura");
+      const mesa = Array.from({ length: 4 }, (_, i) => {
+        const c = criaturas[i] || pool.find(x => x.tipo === "Criatura") || pool[i];
+        return { id: c.id, nombre: c.nombre, tipo: c.tipo, terreno: c.terreno, atk: c.atk, def: c.def, img: c.img, floop: false };
+      });
+      const mano = Array.from({ length: 4 }, (_, i) => {
+        const c = mazo[(i + 4) % Math.max(1, mazo.length)] || pool[(i + 8) % pool.length];
+        return { id: c.id, nombre: c.nombre, tipo: c.tipo, terreno: c.terreno, coste: c.coste || 1, atk: c.atk || 2, def: c.def || 3, img: c.img };
+      });
+      return { mesa, mano };
+    }
     async function reembolsarBusquedaActual(mensaje) {
       clearInterval(estado.timerBusqueda);
       if (db && estado.salaActualId) {
@@ -739,45 +795,122 @@
       await reembolsarBusquedaActual("✅ Búsqueda cancelada. Tus monedas fueron reembolsadas al instante.");
     }
 
-    function entrarMesaTeletransportada(apuesta, nombreRival) {
-      const lista = window.TODAS_LAS_CARTAS || [];
-      estado.hpMio = 25;
-      estado.hpRival = 25;
+    function entrarMesaTeletransportada(apuesta, nombreRival, salaData) {
       estado.apuestaActual = 0;
       estado.boteCombate = Math.floor(apuesta * 2 * 0.90);
       document.getElementById("uiBoteCombate").innerText = estado.boteCombate.toLocaleString();
       document.getElementById("uiRivalNombre").innerText = `👹 ${nombreRival}`;
+      document.getElementById("uiMioNombre").innerText = `👑 ${userTg.username ? "@" + userTg.username : "Tú"}`;
+      const rAv = document.getElementById("uiRivalAvatar");
+      if (rAv) rAv.src = arteMonstruoSVG(estado.esJugador1 ? 4 : 1, nombreRival);
 
-      const poolCriaturas = lista.filter(c => c.tipo === "Criatura" && c.origen === "sobre");
-      const mis4 = estado.mazoActivo
-        .map(id => lista.find(c => c.id === id))
-        .filter(c => c && c.tipo === "Criatura")
-        .slice(0, 4);
-
-      estado.carrilesMios = Array.from({ length: 4 }, (_, i) => ({ ...(mis4[i] || poolCriaturas[i]), floop: false }));
-      estado.carrilesRival = Array.from({ length: 4 }, (_, i) => ({ ...poolCriaturas[(i + 5) % poolCriaturas.length], floop: false }));
-
-      renderTableroCombate();
+      sincronizarDesdeSala(salaData);
       abrirPantalla("combate");
-      mostrarComic("⚡ ¡TELETRANSPORTADO A LA MESA!");
+      mostrarComic("⚡ ¡DUELO EN VIVO!");
+
+      clearInterval(estado.pollCombate);
+      estado.pollCombate = setInterval(async () => {
+        if (!db || !estado.salaActualId) return;
+        const { data: sala } = await db.from("salas_pvp").select("*").eq("id", estado.salaActualId).maybeSingle();
+        if (!sala) return;
+        sincronizarDesdeSala(sala);
+        if (sala.estado === "finalizada" && sala.ganador_id) {
+          clearInterval(estado.pollCombate);
+          const ganeYo = Number(sala.ganador_id) === Number(userTg.id);
+          estado.salaActualId = null;
+          if (ganeYo) {
+            estado.monedas += estado.boteCombate;
+            await guardarPerfilDB();
+            alert(`🏆 ¡VICTORIA! Ganaste ${estado.boteCombate.toLocaleString()} 🪙.`);
+          } else {
+            alert("💀 DERROTA. Tu rival te dejó en 0 HP y se llevó el bote.");
+          }
+          abrirPantalla("pum");
+          actualizarUI();
+        }
+      }, 1500);
+    }
+
+    function sincronizarDesdeSala(sala) {
+      estado.turnoDe = sala.turno_de;
+      estado.hpMio = estado.esJugador1 ? sala.hp_j1 : sala.hp_j2;
+      estado.hpRival = estado.esJugador1 ? sala.hp_j2 : sala.hp_j1;
+      estado.carrilesMios = (estado.esJugador1 ? sala.tablero_j1 : sala.tablero_j2) || [null, null, null, null];
+      estado.carrilesRival = (estado.esJugador1 ? sala.tablero_j2 : sala.tablero_j1) || [null, null, null, null];
+
+      const esMiTurno = Number(estado.turnoDe) === Number(userTg.id);
+      const lbl = document.getElementById("uiEstadoTurno");
+      const btn = document.getElementById("btnAtacarTurno");
+      if (lbl) {
+        lbl.innerText = esMiTurno ? "🟢 TU TURNO · Baja carta o gira 90°" : "🔴 TURNO DEL RIVAL · Esperando jugada...";
+        lbl.style.color = esMiTurno ? "var(--green)" : "var(--gold)";
+      }
+      if (btn) {
+        btn.disabled = !esMiTurno;
+        btn.style.opacity = esMiTurno ? "1" : "0.5";
+        btn.innerText = esMiTurno ? "⚔️ ¡ATACAR Y PASAR TURNO!" : "⏳ ESPERANDO AL RIVAL...";
+      }
+      renderTableroCombate();
+    }
+
+    function seleccionarCartaMano(idx) {
+      if (Number(estado.turnoDe) !== Number(userTg.id)) return alert("⏳ Espera tu turno para bajar cartas.");
+      estado.cartaSeleccionada = (estado.cartaSeleccionada === idx) ? null : idx;
+      renderManoCombate();
+    }
+
+    function renderManoCombate() {
+      const box = document.getElementById("handMio");
+      if (!box) return;
+      box.innerHTML = (estado.manoMio || []).map((c, idx) => {
+        if (!c) return `<div class="tcg-card" style="opacity:0.25"><div class="tcg-type">USADA</div></div>`;
+        const sel = estado.cartaSeleccionada === idx ? "selected" : "";
+        return `<div class="tcg-card ${sel}" onclick="seleccionarCartaMano(${idx})">
+          <div class="tcg-head"><span>${c.nombre.slice(0, 9)}</span><span>💎${c.coste}</span></div>
+          <img class="tcg-art" src="${c.img}" onerror="this.onerror=null; this.src=arteCartaSVG(${JSON.stringify(c).replace(/"/g, '&quot;')})"/>
+          <div class="tcg-type">${c.tipo}</div>
+          <div class="tcg-foot">${c.tipo === 'Hechizo' ? '✨ +3 ATK' : (c.tipo === 'Edificio' ? '🛡️ +4 DEF' : `⚔️${c.atk} ❤️${c.def}`)}</div>
+        </div>`;
+      }).join("");
     }
 
     function renderTableroCombate() {
       const renderSlots = (arr, esMio) => arr.map((u, idx) => {
-        if (!u) return `<div class="lane-slot"></div>`;
-        const tClass = "t-" + u.terreno.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
-        return `<div class="lane-slot ${tClass}" onclick="${esMio ? `activarFloop(${idx})` : ''}">
+        if (!u) return `<div class="lane-slot" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}"></div>`;
+        const tClass = "t-" + (u.terreno || "Campos Dorados").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
+        return `<div class="lane-slot ${tClass}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}">
           <div class="board-unit ${u.floop ? 'floop-active' : ''}">
-            <img class="unit-art" src="${u.img}" onerror="this.onerror=null; this.src=arteMonstruoSVG(${u.id}, '${u.nombre}')"/>
+            <div class="unit-title-tag">${u.nombre}</div>
+            <img class="unit-pop-3d" src="${u.img}" onerror="this.onerror=null; this.src=arteCartaSVG(${JSON.stringify(u).replace(/"/g, '&quot;')})"/>
             <div class="unit-stats">⚔️${u.atk} ❤️${u.def}</div>
           </div></div>`;
       }).join("");
       document.getElementById("lanesRival").innerHTML = renderSlots(estado.carrilesRival, false);
       document.getElementById("lanesMio").innerHTML = renderSlots(estado.carrilesMios, true);
+      renderManoCombate();
       actualizarUI();
     }
 
-    function activarFloop(idx) {
+    function tocarCarrilMio(idx) {
+      if (Number(estado.turnoDe) !== Number(userTg.id)) return alert("⏳ Espera tu turno.");
+      if (estado.cartaSeleccionada !== null) {
+        const carta = estado.manoMio[estado.cartaSeleccionada];
+        if (!carta) return;
+        const actual = estado.carrilesMios[idx];
+        if (carta.tipo === "Hechizo" && actual) {
+          actual.atk += 3;
+          mostrarComic("✨ HECHIZO +3 ATK!");
+        } else if (carta.tipo === "Edificio" && actual) {
+          actual.def += 4;
+          mostrarComic("🏰 EDIFICIO +4 DEF!");
+        } else {
+          estado.carrilesMios[idx] = { ...carta, floop: false };
+          mostrarComic(`🃏 ¡${carta.nombre}!`);
+        }
+        estado.manoMio[estado.cartaSeleccionada] = null;
+        estado.cartaSeleccionada = null;
+        return renderTableroCombate();
+      }
       const u = estado.carrilesMios[idx];
       if (!u || u.floop) return;
       u.floop = true;
@@ -787,33 +920,38 @@
     }
 
     async function ejecutarCombate() {
+      if (Number(estado.turnoDe) !== Number(userTg.id)) return;
       let danoTotal = 0;
-      estado.carrilesMios.forEach((m, i) => {
+      const misNuevos = estado.carrilesMios.map(m => m ? { ...m, floop: false } : null);
+      const rivalNuevos = [...estado.carrilesRival];
+
+      misNuevos.forEach((m, i) => {
         if (!m) return;
-        const r = estado.carrilesRival[i];
+        const r = rivalNuevos[i];
         if (r) {
           r.def -= m.atk;
-          if (r.def <= 0) estado.carrilesRival[i] = null;
+          if (r.def <= 0) rivalNuevos[i] = null;
         } else {
           danoTotal += m.atk;
         }
       });
-      estado.carrilesRival.forEach(r => { if (r) estado.hpMio = Math.max(1, estado.hpMio - Math.max(1, Math.floor(r.atk / 2))); });
-      estado.hpRival = Math.max(0, estado.hpRival - danoTotal);
-      estado.carrilesMios.forEach(m => { if (m) m.floop = false; });
+
+      const nuevaHpRival = Math.max(0, estado.hpRival - danoTotal);
+      estado.hpRival = nuevaHpRival;
+      estado.carrilesMios = misNuevos;
+      estado.carrilesRival = rivalNuevos;
       mostrarComic(danoTotal > 0 ? `¡-${danoTotal} HP!` : "¡CHOQUE!");
       renderTableroCombate();
 
-      if (estado.hpRival === 0) {
-        estado.monedas += estado.boteCombate;
-        await guardarPerfilDB();
-        if (db && estado.salaActualId) {
-          await db.from("salas_pvp").update({ estado: "finalizada", ganador_id: userTg.id }).eq("id", estado.salaActualId);
-          estado.salaActualId = null;
-        }
-        alert(`🏆 ¡VICTORIA! Ganaste ${estado.boteCombate.toLocaleString()} 🪙. Regresando a tu Casa Elemental...`);
-        abrirPantalla("pum");
-        actualizarUI();
+      if (db && estado.salaActualId) {
+        const { data: sala } = await db.from("salas_pvp").select("*").eq("id", estado.salaActualId).maybeSingle();
+        if (!sala) return;
+        const siguienteTurno = estado.esJugador1 ? sala.jugador2_id : sala.jugador1_id;
+        const fin = nuevaHpRival === 0;
+        const payload = estado.esJugador1
+          ? { hp_j2: nuevaHpRival, tablero_j1: misNuevos, tablero_j2: rivalNuevos, turno_de: siguienteTurno, estado: fin ? "finalizada" : "en_curso", ganador_id: fin ? userTg.id : null }
+          : { hp_j1: nuevaHpRival, tablero_j2: misNuevos, tablero_j1: rivalNuevos, turno_de: siguienteTurno, estado: fin ? "finalizada" : "en_curso", ganador_id: fin ? userTg.id : null };
+        await db.from("salas_pvp").update(payload).eq("id", estado.salaActualId);
       }
     }
 
