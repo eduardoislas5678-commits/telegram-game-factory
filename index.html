@@ -88,27 +88,72 @@
       box-shadow: 0 6px 0 #000, 0 0 18px rgba(255, 221, 89, 0.85); cursor: pointer; transform: rotate(-1deg);
     }
     .btn-pum-big:active { transform: scale(0.95) rotate(1deg); box-shadow: 0 2px 0 #000; }
-    .battle-arena-full {
-      background: radial-gradient(circle, #a36836 0%, #5c3518 75%, #3b1e0a 100%);
-      border: 4px solid #1a110b; border-radius: 20px; padding: 10px;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.85); min-height: 88vh;
+        .battle-arena-full {
+      background: radial-gradient(circle at 50% 25%, #8c5224 0%, #3d1e0a 70%, #140904 100%);
+      border: 4px solid #1a110b; border-radius: 20px; padding: 8px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.9); min-height: 94vh;
       display: flex; flex-direction: column; justify-content: space-between;
     }
-    .hero-hud { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.6); border: 2px solid #000; border-radius: 10px; padding: 6px 8px; font-size: 12px; }
-    .hp-bar { width: 105px; height: 12px; background: #222; border: 2px solid #000; border-radius: 8px; overflow: hidden; }
+    .rival-seat {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: linear-gradient(180deg, rgba(20,12,8,0.88), rgba(45,24,12,0.88));
+      border: 2.5px solid var(--red); border-radius: 14px; padding: 5px 8px;
+    }
+    .rival-avatar-3d {
+      width: 44px; height: 44px; border-radius: 12px; border: 2.5px solid var(--gold);
+      background: #222; object-fit: cover; box-shadow: 0 3px 0 #000;
+    }
+    .hero-hud { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.65); border: 2px solid #000; border-radius: 10px; padding: 5px 8px; font-size: 11px; }
+    .hp-bar { width: 92px; height: 11px; background: #222; border: 2px solid #000; border-radius: 8px; overflow: hidden; }
     .hp-fill { height: 100%; background: var(--green); transition: width 0.3s; }
-    .lanes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
-    .lane-slot { aspect-ratio: 3/4; border: 2.5px solid #000; border-radius: 10px; background: rgba(0,0,0,0.35); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+    .board-3d-stage { perspective: 720px; padding: 4px 2px; }
+    .board-3d-plane {
+      transform: rotateX(16deg); transform-style: preserve-3d;
+      background: rgba(25, 14, 7, 0.55); border: 2px solid rgba(255, 221, 89, 0.25);
+      border-radius: 14px; padding: 6px;
+    }
+    .lanes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 5px 0; }
+    .lane-slot {
+      aspect-ratio: 3/4; border: 2.5px solid #000; border-radius: 10px;
+      background: rgba(0,0,0,0.42); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; position: relative; overflow: visible;
+    }
     .t-Campos-Dorados { background: linear-gradient(180deg, #f9ca24, #f0932b); }
     .t-Llanuras-Azules { background: linear-gradient(180deg, #48dbfb, #0abde3); }
     .t-Tierras-de-Magma { background: linear-gradient(180deg, #ff6b6b, #ee5253); }
     .t-Pantano-Oscuro { background: linear-gradient(180deg, #5f27cd, #341f97); }
     .t-Tierras-Dulces { background: linear-gradient(180deg, #ff9ff3, #f368e0); }
     .t-Tierras-Aridas { background: linear-gradient(180deg, #eccc68, #ffa502); }
-    .board-unit { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 3px; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .board-unit.floop-active { transform: rotate(90deg) scale(0.88); filter: drop-shadow(0 0 8px #ffdd59); }
-    .unit-art { width: 88%; height: 64%; object-fit: cover; border-radius: 7px; border: 2px solid #000; background: #1e272e; }
-    .unit-stats { background: #000; color: #fff; font-size: 9px; font-weight: 900; padding: 2px 4px; border-radius: 5px; width: 96%; text-align: center; }
+    .board-unit {
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: space-between; padding: 2px;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative;
+    }
+    .board-unit.floop-active { transform: rotate(90deg) scale(0.86); filter: drop-shadow(0 0 10px #ffdd59); }
+    .unit-pop-3d {
+      width: 96%; height: 70%; object-fit: cover; border-radius: 8px; border: 2px solid #000;
+      transform: translateY(-7px) scale(1.06); box-shadow: 0 6px 8px rgba(0,0,0,0.75);
+      animation: monsterPop 1.8s infinite ease-in-out;
+    }
+    @keyframes monsterPop { 0%, 100% { transform: translateY(-7px) scale(1.06); } 50% { transform: translateY(-11px) scale(1.09); } }
+    .unit-title-tag {
+      background: rgba(0,0,0,0.85); color: var(--gold); font-size: 7.5px; font-weight: 900;
+      padding: 1px 3px; border-radius: 4px; width: 96%; text-align: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .unit-stats { background: #000; color: #fff; font-size: 8.5px; font-weight: 900; padding: 1px 3px; border-radius: 5px; width: 96%; text-align: center; }
+    .hand-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 6px 0; }
+    .tcg-card {
+      background: linear-gradient(180deg, #ffeaa7, #e1b12c); color: #1a110b;
+      border: 2.5px solid #000; border-radius: 9px; padding: 3px;
+      box-shadow: 0 3px 0 #000; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .tcg-card.selected { border-color: var(--green); box-shadow: 0 0 10px var(--green); transform: translateY(-4px); }
+    .tcg-head { display: flex; justify-content: space-between; font-size: 7.5px; font-weight: 900; background: rgba(0,0,0,0.12); padding: 1px 3px; border-radius: 4px; }
+    .tcg-art { width: 100%; height: 42px; object-fit: cover; border-radius: 5px; border: 1.5px solid #000; margin: 2px 0; }
+    .tcg-type { font-size: 7px; font-weight: 900; text-align: center; color: #4a250d; text-transform: uppercase; }
+    .tcg-foot { background: #1a110b; color: #fff; font-size: 8px; font-weight: 900; text-align: center; border-radius: 4px; padding: 1px; }
+
     .screen { display: none; padding: 10px; max-width: 480px; margin: 0 auto; position: relative; z-index: 45; }
     .screen.active { display: block; }
     .panel {
@@ -235,29 +280,40 @@
       <button class="btn-wacky btn-purple" style="width:100%" onclick="inscribirTorneo()">Inscribirse al Torneo (10,000 🪙)</button>
     </div>
   </div>
-  <div id="scr-combate" class="screen">
+    <div id="scr-combate" class="screen">
     <div class="battle-arena-full">
-      <div class="hero-hud">
-        <span id="uiRivalNombre">👹 Rival PvP</span>
-        <div class="hp-bar"><div id="hpRivalBar" class="hp-fill" style="width:100%; background:var(--red)"></div></div>
-        <b id="hpRivalTxt">25 HP</b>
+      <div class="rival-seat">
+        <div style="display:flex; align-items:center; gap:7px;">
+          <img id="uiRivalAvatar" class="rival-avatar-3d" src="" />
+          <div>
+            <div id="uiRivalNombre" style="font-weight:900; font-size:12px; color:var(--gold)">👹 Rival Conectado</div>
+            <div id="uiEstadoTurno" style="font-size:10px; font-weight:900; color:var(--green)">🟢 TU TURNO · Baja carta o gira 90°</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div id="hpRivalTxt" style="font-weight:900; font-size:11px">25 HP</div>
+          <div class="hp-bar"><div id="hpRivalBar" class="hp-fill" style="background:var(--red); width:100%"></div></div>
+        </div>
       </div>
 
-      <div id="lanesRival" class="lanes-grid"></div>
-
-      <div style="text-align:center; background:rgba(0,0,0,0.65); border-radius:10px; padding:5px; font-size:11px; font-weight:900; color:var(--gold)">
-        🏆 BOTE EN JUEGO: <span id="uiBoteCombate">180</span> 🪙 · TOCA TU CARTA PARA GIRAR 90° (FLOOP)
+      <div class="board-3d-stage">
+        <div class="board-3d-plane">
+          <div id="lanesRival" class="lanes-grid"></div>
+          <div style="text-align:center; padding:3px; background:rgba(0,0,0,0.75); border-radius:8px; font-size:10px; font-weight:900; color:var(--gold); margin:4px 0;">
+            🏆 BOTE: <span id="uiBoteCombate">180</span> 🪙 · TOCA CARTA EN MESA PARA GIRAR 90° (FLOOP)
+          </div>
+          <div id="lanesMio" class="lanes-grid"></div>
+        </div>
       </div>
-
-      <div id="lanesMio" class="lanes-grid"></div>
 
       <div>
-        <div class="hero-hud" style="margin-bottom:8px">
-          <span id="uiLiderNombre">👑 Tu Mazo</span>
+        <div id="handMio" class="hand-grid"></div>
+        <div class="hero-hud" style="margin-bottom:5px">
+          <span id="uiMioNombre" style="font-weight:900">👑 Tú</span>
+          <span id="hpMioTxt" style="font-weight:900">25 HP</span>
           <div class="hp-bar"><div id="hpMioBar" class="hp-fill" style="width:100%"></div></div>
-          <b id="hpMioTxt">25 HP</b>
         </div>
-        <button class="btn-wacky btn-red" style="width:100%; padding:12px; font-size:14px" onclick="ejecutarCombate()">⚔️ ¡ATACAR AL RIVAL!</button>
+        <button id="btnAtacarTurno" class="btn-wacky btn-red" style="width:100%; font-size:13px; padding:10px" onclick="ejecutarCombate()">⚔️ ¡ATACAR Y PASAR TURNO!</button>
       </div>
     </div>
   </div>
