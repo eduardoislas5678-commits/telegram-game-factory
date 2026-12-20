@@ -6,7 +6,7 @@
   <title>Guerra de Tarjetas - Arena PvP</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-  <script defer src="cartas.js"></script>
+  <script src="cartas.js"></script>
   <script async src="https://libtl.com/sdk.js" data-zone="12474429" data-sdk="show_12474429"></script>
   <script async src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <style>
@@ -521,7 +521,7 @@
               await guardarPerfilDB();
             }
           }
-          await cargarHistorialRetiros();
+          try {await cargarHistorialRetiros();} catch(err) {}
         } catch (e) {
           if (cacheLocal?.liderId) {
             estado.lider = (window.TODAS_LAS_CARTAS || []).find(c => c.id === cacheLocal.liderId) || null;
