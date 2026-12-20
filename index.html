@@ -464,7 +464,7 @@
         inventario: estado.inventario
       }));
       if (!db) return alert("⚠️ Sin conexión a Supabase");
-            await db.from("jugadores").upsert({
+                  const { error } = await db.from("jugadores").upsert({
         telegram_id: userTg.id,
         username: userTg.username || "Player",
         monedas_juego: estado.monedas,
@@ -472,6 +472,7 @@
         mazo_activo: estado.mazoActivo,
         inventario: estado.inventario
       }, { onConflict: "telegram_id" });
+      if (error) alert("❌ Error guardando en Supabase: " + error.message);
 
     }
 
