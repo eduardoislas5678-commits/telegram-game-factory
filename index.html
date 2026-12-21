@@ -702,7 +702,7 @@
         }
       }, 1000);
   
-        await guardarPerfilDB();
+        try { await guardarPerfilDB(); } catch (eG) {}
         if (db && modo === "pvp_1v1") {
           const { data: salas, error: errSelect } = await db.from("salas_pvp")
             .select("*")
@@ -715,7 +715,7 @@
 
           if (salas && salas.length > 0) {
             const sala = salas[0];
-            const misIniciales = prepararCartasIniciales();
+            let misIniciales = { mano: [], mesa: [null, null, null, null] }; try { misIniciales = prepararCartasIniciales(); } catch (eC) {}
             const { data: unida, error: errUpd } = await db.from("salas_pvp")
               .update({
                 jugador2_id: userTg.id,
