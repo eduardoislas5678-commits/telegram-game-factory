@@ -668,26 +668,39 @@
       return "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='" + color + "'/></svg>";
     }
 
-        async function buscarPartida(modo, apuesta) {
-      if (!apuesta || apuesta < 1) return alert("Escribe una apuesta válida (desde 1 🪙 en adelante).");
-      if (estado.monedas < apuesta) return alert("No tienes suficientes monedas. Usa '+ Comprar' o el botón PUM.");
+            async function buscarPartida(modo, apuesta) {
+      try {
+        if (!apuesta || apuesta < 1) return alert("Escribe una apuesta válida.");
+        if (estado.monedas < apuesta) return alert("No tienes suficientes monedas.");
 
-      estado.monedas -= apuesta;
-      estado.apuestaActual = apuesta;
-      actualizarUI();
+        let restante = modo === "pvp_1v1" ? 60 : 90;
+        let box = document.getElementById("boxBuscandoDinamico");
+        if (!box) {
+          box = document.createElement("div");
+          box.id = "boxBuscandoDinamico";
+          box.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;";
+          const t1 = document.createElement("div");
+          t1.id = "txtBuscando";
+          t1.style.cssText = "font-weight:900;font-size:18px;color:#ffdd59;margin-bottom:10px;";
+          const t2 = document.createElement("div");
+          t2.id = "txtTimerReembolso";
+          t2.style.cssText = "font-size:14px;color:#fff;margin-bottom:16px;";
+          const btn = document.createElement("button");
+          btn.className = "btn-wacky btn-red";
+          btn.innerText = "❌ CANCELAR BÚSQUEDA (REEMBOLSO 100%)";
+          btn.onclick = cancelarBusqueda;
+          box.appendChild(t1);
+          box.appendChild(t2);
+          box.appendChild(btn);
+          document.body.appendChild(box);
+        }
+        box.style.display = "flex";
+        document.getElementById("txtBuscando").innerText = "⏳ Buscando rival (" + apuesta + " 🪙)...";
+        document.getElementById("txtTimerReembolso").innerText = "Reembolso en: " + restante + "s";
 
-            let restante = modo === "pvp_1v1" ? 60 : 90;
-      let box = document.getElementById("boxBuscandoDinamico");
-      if (!box) {
-        box = document.createElement("div");
-        box.id = "boxBuscandoDinamico";
-        box.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:999999;display:flex;align-items:center;justify-content:center;padding:16px;";
-        box.innerHTML = '<div class="panel" style="width:100%;max-width:360px;border:4px solid #ffdd59;text-align:center;"><div id="txtBuscando" style="font-weight:900;font-size:16px;color:#ffdd59;margin-bottom:8px"></div><div id="txtTimerReembolso" style="font-size:13px;color:#fff;margin-bottom:14px"></div><button class="btn-wacky btn-red" style="width:100%" onclick="cancelarBusqueda()">❌ CANCELAR BÚSQUEDA (REEMBOLSO 100%)</button></div>';
-        document.body.appendChild(box);
-      }
-      box.style.display = "flex";
-      document.getElementById("txtBuscando").innerText = "⏳ Buscando rival real (" + apuesta.toLocaleString() + " 🪙)...";
-      document.getElementById("txtTimerReembolso").innerText = "Reembolso automático si no entra nadie en: " + restante + "s";
+        estado.monedas -= apuesta;
+        estado.apuestaActual = apuesta;
+        actualizarUI();
 
       clearInterval(estado.timerBusqueda);
 
@@ -708,8 +721,7 @@
           await reembolsarBusquedaActual("✅ No se conectó ningún rival en 60s. Tus monedas fueron reembolsadas al 100%.");
         }
       }, 1000);
-
-      try {
+  
         await guardarPerfilDB();
         if (db && modo === "pvp_1v1") {
           const { data: salas, error: errSelect } = await db.from("salas_pvp")
