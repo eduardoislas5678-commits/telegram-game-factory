@@ -800,6 +800,7 @@
     }
 
     async function reembolsarBusquedaActual(mensaje) {
+    alert("LLAMADO REEMBOLSO: " + (mensaje || "SIN MENSAJE"));                                                  
       clearInterval(estado.timerBusqueda);
       if (db && estado.salaActualId) {
         await db.from("salas_pvp").delete().eq("id", estado.salaActualId);
