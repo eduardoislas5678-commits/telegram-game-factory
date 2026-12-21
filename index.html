@@ -828,8 +828,7 @@
 
             try { const rAv = document.getElementById("uiRivalAvatar"); if (rAv && typeof arteMonstruoSVG === "function") rAv.src = arteMonstruoSVG(estado.esJugador1 ? 4 : 1, nombreRival); } catch (e0) {}
 
-            try { sincronizarDesdeSala(salaData); } catch (e1) { alert("Paso1: " + e1.message); }
-      try { abrirPantalla("combate"); } catch (e2) { alert("Paso2: " + e2.message); }
+      try { sincronizarDesdeSala(salaData); } catch (e1) {}
       mostrarComic("⚡ ¡DUELO EN VIVO!");
       clearInterval(estado.pollCombate);
       estado.pollCombate = setInterval(async () => {
