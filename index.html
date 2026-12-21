@@ -610,10 +610,10 @@
         av.src = estado.lider.img;
         document.getElementById("uiLiderNombre").innerText = `👑 ${estado.lider.nombre}`;
       }
-      document.getElementById("hpMioTxt").innerText = `${estado.hpMio} HP`;
-      document.getElementById("hpRivalTxt").innerText = `${estado.hpRival} HP`;
-      document.getElementById("hpMioBar").style.width = `${(estado.hpMio / 25) * 100}%`;
-      document.getElementById("hpRivalBar").style.width = `${(estado.hpRival / 25) * 100}%`;
+            const h1 = document.getElementById("hpMioTxt") || document.getElementById("uiHpMio"); if (h1) h1.innerText = `${estado.hpMio} HP`;
+      const h2 = document.getElementById("hpRivalTxt") || document.getElementById("uiHpRival"); if (h2) h2.innerText = `${estado.hpRival} HP`;
+      const b1 = document.getElementById("hpMioBar"); if (b1) b1.style.width = `${(estado.hpMio / 25) * 100}%`;
+      const b2 = document.getElementById("hpRivalBar"); if (b2) b2.style.width = `${(estado.hpRival / 25) * 100}%`;
       actualizarTextoPum();
       actualizarContadoresRedes();
       renderRetiros();
