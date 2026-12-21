@@ -455,6 +455,17 @@
       </svg>`;
       return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
     }
+        function arteCartaSVG(c) {
+      const ter = (c && c.terreno) || "Campos Dorados";
+      const tipo = (c && c.tipo) || "Criatura";
+      const pal = ter.includes("Magma") || ter.includes("Fuego") ? { c1: "#ff5e57", c2: "#8e1c1c", ico: "🐉", aura: "#ffd32a" }
+        : ter.includes("Nube") || ter.includes("Aire") ? { c1: "#4bcffa", c2: "#0fbcf9", ico: "🦅", aura: "#ffffff" }
+        : ter.includes("Cristal") || ter.includes("Agua") ? { c1: "#00d8d6", c2: "#05c46b", ico: "🗿", aura: "#7ef9ff" }
+        : { c1: "#a55eea", c2: "#3c1361", ico: "👹", aura: "#ff9ff3" };
+      const fig = tipo === "Edificio" ? "🏰" : tipo === "Hechizo" ? "⚡" : pal.ico;
+      const svg = `<svg xmlns="http://w3.org" viewBox="0 0 160 160"><defs><radialGradient id="bg" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="${pal.c1}"/><stop offset="100%" stop-color="${pal.c2}"/></radialGradient></defs><rect width="160" height="160" rx="16" fill="url(#bg)"/><ellipse cx="80" cy="134" rx="46" ry="12" fill="rgba(0,0,0,0.4)"/><circle cx="80" cy="74" r="46" fill="none" stroke="${pal.aura}" stroke-width="3" stroke-dasharray="8 5" opacity="0.7"/><text x="80" y="96" font-size="76" text-anchor="middle">${fig}</text></svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
 
     function obtenerCupoPum() {
       const hoy = new Date().toISOString().slice(0, 10);
