@@ -785,6 +785,10 @@
           }
         }
       } catch (e) {
+              } catch (e) {
+        alert("ERROR EXACTO: " + (e.message || JSON.stringify(e)));
+        await reembolsarBusquedaActual("⚠️ Error de conexión PvP: " + e.message + ". Monedas devueltas.");
+      }
         await reembolsarBusquedaActual("⚠️ Error de conexión PvP: " + e.message + ". Monedas devueltas.");
       }
     }
