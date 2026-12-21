@@ -659,20 +659,10 @@
       abrirPantalla("pum");
       actualizarUI();
     }
-        function arteCartaSVG(c) {
+            function arteCartaSVG(c) {
       if (!c) return "";
-      const esEdificio = c.tipo === "Edificio";
-      const esHechizo = c.tipo === "Hechizo";
-      const icon = esEdificio ? "🏰" : (esHechizo ? "✨" : (c.terreno?.includes("Magma") ? "🔥" : (c.terreno?.includes("Azules") ? "💧" : (c.terreno?.includes("Oscuro") ? "🦇" : "🐉"))));
-      const bg1 = esEdificio ? "#7f8c8d" : (esHechizo ? "#9b59b6" : "#e67e22");
-      const bg2 = esEdificio ? "#2c3e50" : (esHechizo ? "#4a235a" : "#8e2800");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 100">
-        <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
-        <rect width="140" height="100" fill="url(#cg)"/>
-        <circle cx="70" cy="46" r="30" fill="rgba(0,0,0,0.28)"/>
-        <text x="70" y="60" font-size="38" text-anchor="middle">${icon}</text>
-      </svg>`;
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+      const color = c.tipo === "Edificio" ? "%237f8c8d" : (c.tipo === "Hechizo" ? "%239b59b6" : "%23e67e22");
+      return "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='" + color + "'/></svg>";
     }
 
         async function buscarPartida(modo, apuesta) {
@@ -887,15 +877,16 @@
       renderManoCombate();
     }
 
-    function renderManoCombate() {
+        function renderManoCombate() {
       const box = document.getElementById("handMio");
       if (!box) return;
       box.innerHTML = (estado.manoMio || []).map((c, idx) => {
         if (!c) return `<div class="tcg-card" style="opacity:0.25"><div class="tcg-type">USADA</div></div>`;
         const sel = estado.cartaSeleccionada === idx ? "selected" : "";
+        const fallbackSrc = arteCartaSVG(c);
         return `<div class="tcg-card ${sel}" onclick="seleccionarCartaMano(${idx})">
           <div class="tcg-head"><span>${c.nombre.slice(0, 9)}</span><span>💎${c.coste}</span></div>
-          <img class="tcg-art" src="${c.img}" onerror="this.onerror=null; this.src=arteCartaSVG(${JSON.stringify(c).replace(/"/g, '&quot;')})"/>
+          <img class="tcg-art" src="${c.img || fallbackSrc}" onerror="this.onerror=null; this.src='${fallbackSrc}'"/>
           <div class="tcg-type">${c.tipo}</div>
           <div class="tcg-foot">${c.tipo === 'Hechizo' ? '✨ +3 ATK' : (c.tipo === 'Edificio' ? '🛡️ +4 DEF' : `⚔️${c.atk} ❤️${c.def}`)}</div>
         </div>`;
@@ -906,10 +897,11 @@
       const renderSlots = (arr, esMio) => arr.map((u, idx) => {
         if (!u) return `<div class="lane-slot" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}"></div>`;
         const tClass = "t-" + (u.terreno || "Campos Dorados").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
+        const fallbackSrc = arteCartaSVG(u);
         return `<div class="lane-slot ${tClass}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}">
           <div class="board-unit ${u.floop ? 'floop-active' : ''}">
             <div class="unit-title-tag">${u.nombre}</div>
-            <img class="unit-pop-3d" src="${u.img}" onerror="this.onerror=null; this.src=arteCartaSVG(${JSON.stringify(u).replace(/"/g, '&quot;')})"/>
+            <img class="unit-pop-3d" src="${u.img || fallbackSrc}" onerror="this.onerror=null; this.src='${fallbackSrc}'"/>
             <div class="unit-stats">⚔️${u.atk} ❤️${u.def}</div>
           </div></div>`;
       }).join("");
