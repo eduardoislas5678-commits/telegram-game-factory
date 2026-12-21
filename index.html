@@ -760,21 +760,32 @@
       }, 1000);
     }
 
+        window.addEventListener("beforeunload", () => {
+      if (estado.apuestaActual > 0) {
+        if (db && estado.salaActualId) db.from("salas_pvp").delete().eq("id", estado.salaActualId);
+        estado.monedas += estado.apuestaActual;
+        estado.apuestaActual = 0;
+        guardarPerfilDB();
+      }
+    });
+
     function prepararCartasIniciales() {
       const lista = window.TODAS_LAS_CARTAS || [];
+      const fallback = { id: 101, nombre: "Dragón Magma", tipo: "Criatura", terreno: "Tierras de Magma", coste: 1, atk: 4, def: 4, img: "" };
       const pool = lista.filter(c => c.origen === "sobre");
-      const mazo = estado.mazoActivo.map(id => lista.find(c => c.id === id)).filter(Boolean);
+      const mazo = (estado.mazoActivo || []).map(id => lista.find(c => c.id === id)).filter(Boolean);
       const criaturas = mazo.filter(c => c.tipo === "Criatura");
       const mesa = Array.from({ length: 4 }, (_, i) => {
-        const c = criaturas[i] || pool.find(x => x.tipo === "Criatura") || pool[i];
-        return { id: c.id, nombre: c.nombre, tipo: c.tipo, terreno: c.terreno, atk: c.atk, def: c.def, img: c.img, floop: false };
+        const c = criaturas[i] || pool.find(x => x.tipo === "Criatura") || pool[i] || fallback;
+        return { id: c.id, nombre: c.nombre, tipo: c.tipo || "Criatura", terreno: c.terreno || "Tierras de Magma", atk: c.atk || 3, def: c.def || 3, img: c.img || "", floop: false };
       });
       const mano = Array.from({ length: 4 }, (_, i) => {
-        const c = mazo[(i + 4) % Math.max(1, mazo.length)] || pool[(i + 8) % pool.length];
-        return { id: c.id, nombre: c.nombre, tipo: c.tipo, terreno: c.terreno, coste: c.coste || 1, atk: c.atk || 2, def: c.def || 3, img: c.img };
+        const c = mazo[(i + 4) % Math.max(1, mazo.length)] || pool[(i + 8) % Math.max(1, pool.length)] || fallback;
+        return { id: c.id, nombre: c.nombre, tipo: c.tipo || "Criatura", terreno: c.terreno || "Tierras de Magma", coste: c.coste || 1, atk: c.atk || 2, def: c.def || 3, img: c.img || "" };
       });
       return { mesa, mano };
     }
+
     async function reembolsarBusquedaActual(mensaje) {
       clearInterval(estado.timerBusqueda);
       if (db && estado.salaActualId) {
