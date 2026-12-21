@@ -670,76 +670,19 @@
       return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
     }
 
-    async function buscarPartida(modo, apuesta) {
+        async function buscarPartida(modo, apuesta) {
       if (!apuesta || apuesta < 1) return alert("Escribe una apuesta válida (desde 1 🪙 en adelante).");
       if (estado.monedas < apuesta) return alert("No tienes suficientes monedas. Usa '+ Comprar' o el botón PUM.");
 
       estado.monedas -= apuesta;
       estado.apuestaActual = apuesta;
-      await guardarPerfilDB();
       actualizarUI();
 
       let restante = modo === "pvp_1v1" ? 60 : 90;
       document.getElementById("boxBuscando").style.display = "block";
       document.getElementById("txtBuscando").innerText = `⏳ Buscando rival real (${apuesta.toLocaleString()} 🪙)...`;
+      document.getElementById("txtTimerReembolso").innerText = `Reembolso automático si no entra nadie en: ${restante}s`;
       clearInterval(estado.timerBusqueda);
-
-      if (db && modo === "pvp_1v1") {
-        const { data: salas } = await db.from("salas_pvp")
-          .select("*")
-          .eq("estado", "esperando")
-          .eq("apuesta", apuesta)
-          .neq("jugador1_id", userTg.id)
-          .order("id", { ascending: true })
-          .limit(1);
-
-        if (salas && salas.length > 0) {
-          const sala = salas[0];
-          const misIniciales = prepararCartasIniciales();
-          const { data: unida } = await db.from("salas_pvp")
-            .update({
-              jugador2_id: userTg.id,
-              estado: "en_curso",
-              turno_de: sala.jugador1_id,
-              hp_j1: 25,
-              hp_j2: 25,
-              tablero_j2: misIniciales.mesa
-            })
-            .eq("id", sala.id)
-            .eq("estado", "esperando")
-            .select()
-            .maybeSingle();
-
-          if (unida) {
-            estado.salaActualId = unida.id;
-            estado.esJugador1 = false;
-            estado.manoMio = misIniciales.mano;
-            estado.cartaSeleccionada = null;
-            document.getElementById("boxBuscando").style.display = "none";
-            return entrarMesaTeletransportada(apuesta, "Jugador 1", unida);
-          }
-        }
-
-        const misIniciales = prepararCartasIniciales();
-        const { data: nueva } = await db.from("salas_pvp")
-          .insert({
-            jugador1_id: userTg.id,
-            apuesta: apuesta,
-            estado: "esperando",
-            turno_de: userTg.id,
-            hp_j1: 25,
-            hp_j2: 25,
-            tablero_j1: misIniciales.mesa
-          })
-          .select()
-          .single();
-        if (nueva) {
-          estado.salaActualId = nueva.id;
-          estado.esJugador1 = true;
-          estado.manoMio = misIniciales.mano;
-          estado.cartaSeleccionada = null;
-        }
-      }
 
       estado.timerBusqueda = setInterval(async () => {
         restante--;
@@ -755,10 +698,79 @@
         }
 
         if (restante <= 0) {
-          await reembolsarBusquedaActual("✅ No se conectó ningún rival a tiempo. Tus monedas fueron reembolsadas al 100%.");
+          await reembolsarBusquedaActual("✅ No se conectó ningún rival en 60s. Tus monedas fueron reembolsadas al 100%.");
         }
       }, 1000);
+
+      try {
+        await guardarPerfilDB();
+        if (db && modo === "pvp_1v1") {
+          const { data: salas, error: errSelect } = await db.from("salas_pvp")
+            .select("*")
+            .eq("estado", "esperando")
+            .eq("apuesta", apuesta)
+            .neq("jugador1_id", userTg.id)
+            .order("id", { ascending: true })
+            .limit(1);
+          if (errSelect) throw new Error(errSelect.message);
+
+          if (salas && salas.length > 0) {
+            const sala = salas[0];
+            const misIniciales = prepararCartasIniciales();
+            const { data: unida, error: errUpd } = await db.from("salas_pvp")
+              .update({
+                jugador2_id: userTg.id,
+                estado: "en_curso",
+                turno_de: sala.jugador1_id,
+                hp_j1: 25,
+                hp_j2: 25,
+                tablero_j2: misIniciales.mesa
+              })
+              .eq("id", sala.id)
+              .eq("estado", "esperando")
+              .select()
+              .maybeSingle();
+            if (errUpd) throw new Error(errUpd.message);
+
+            if (unida) {
+              clearInterval(estado.timerBusqueda);
+              estado.salaActualId = unida.id;
+              estado.esJugador1 = false;
+              estado.manoMio = misIniciales.mano;
+              estado.cartaSeleccionada = null;
+              document.getElementById("boxBuscando").style.display = "none";
+              return entrarMesaTeletransportada(apuesta, "Jugador 1", unida);
+            }
+          }
+
+          const misIniciales = prepararCartasIniciales();
+          const { data: nueva, error: errIns } = await db.from("salas_pvp")
+            .insert({
+              jugador1_id: userTg.id,
+              apuesta: apuesta,
+              estado: "esperando",
+              turno_de: userTg.id,
+              hp_j1: 25,
+              hp_j2: 25,
+              tablero_j1: misIniciales.mesa
+            })
+            .select()
+            .single();
+          if (errIns) throw new Error(errIns.message);
+
+          if (nueva) {
+            estado.salaActualId = nueva.id;
+            estado.esJugador1 = true;
+            estado.manoMio = misIniciales.mano;
+            estado.cartaSeleccionada = null;
+          }
+        }
+      } catch (e) {
+        await reembolsarBusquedaActual("⚠️ Error de conexión PvP: " + e.message + ". Monedas devueltas.");
+      }
     }
+
+            
 
         window.addEventListener("beforeunload", () => {
       if (estado.apuestaActual > 0) {
