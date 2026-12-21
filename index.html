@@ -826,8 +826,7 @@
       setTxt("uiRivalNombre", `👹 ${nombreRival}`);
       setTxt("uiMioNombre", `👤 @${estado.username || "Tú"}`);
 
-      const rAv = document.getElementById("uiRivalAvatar");
-      if (rAv) rAv.src = arteMonstruoSVG(estado.esJugador1 ? 4 : 1, nombreRival);
+            try { const rAv = document.getElementById("uiRivalAvatar"); if (rAv && typeof arteMonstruoSVG === "function") rAv.src = arteMonstruoSVG(estado.esJugador1 ? 4 : 1, nombreRival); } catch (e0) {}
 
             try { sincronizarDesdeSala(salaData); } catch (e1) { alert("Paso1: " + e1.message); }
       try { abrirPantalla("combate"); } catch (e2) { alert("Paso2: " + e2.message); }
