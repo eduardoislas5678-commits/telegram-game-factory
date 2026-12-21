@@ -818,12 +818,13 @@
       await reembolsarBusquedaActual("✅ Búsqueda cancelada. Tus monedas fueron reembolsadas al instante.");
     }
 
-    function entrarMesaTeletransportada(apuesta, nombreRival, salaData) {
+        function entrarMesaTeletransportada(apuesta, nombreRival, salaData) {
       estado.apuestaActual = 0;
       estado.boteCombate = Math.floor(apuesta * 2 * 0.90);
-            const elBote = document.getElementById("uiBoteCombate"); if (elBote) elBote.innerText = estado.boteCombate.toLocaleString();
-      const elRival = document.getElementById("uiRivalNombre"); if (elRival) elRival.innerText = `👹 ${nombreRival}`;
-      const elMio = document.getElementById("uiMioNombre"); if (elMio) elMio.innerText = `👤 @${estado.username || "Tú"}`;
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
+      setTxt("uiBoteCombate", estado.boteCombate.toLocaleString());
+      setTxt("uiRivalNombre", `👹 ${nombreRival}`);
+      setTxt("uiMioNombre", `👤 @${estado.username || "Tú"}`);
 
       const rAv = document.getElementById("uiRivalAvatar");
       if (rAv) rAv.src = arteMonstruoSVG(estado.esJugador1 ? 4 : 1, nombreRival);
