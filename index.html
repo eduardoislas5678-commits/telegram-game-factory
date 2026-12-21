@@ -823,9 +823,10 @@
     function entrarMesaTeletransportada(apuesta, nombreRival, salaData) {
       estado.apuestaActual = 0;
       estado.boteCombate = Math.floor(apuesta * 2 * 0.90);
-      document.getElementById("uiBoteCombate").innerText = estado.boteCombate.toLocaleString();
-      document.getElementById("uiRivalNombre").innerText = `👹 ${nombreRival}`;
-      document.getElementById("uiMioNombre").innerText = `👑 ${userTg.username ? "@" + userTg.username : "Tú"}`;
+            const elBote = document.getElementById("uiBoteCombate"); if (elBote) elBote.innerText = estado.boteCombate.toLocaleString();
+      const elRival = document.getElementById("uiRivalNombre"); if (elRival) elRival.innerText = `👹 ${nombreRival}`;
+      const elMio = document.getElementById("uiMioNombre"); if (elMio) elMio.innerText = `👤 @${estado.username || "Tú"}`;
+
       const rAv = document.getElementById("uiRivalAvatar");
       if (rAv) rAv.src = arteMonstruoSVG(estado.esJugador1 ? 4 : 1, nombreRival);
 
