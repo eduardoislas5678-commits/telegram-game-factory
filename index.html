@@ -902,7 +902,7 @@
         const fallbackSrc = arteCartaSVG(c);
         return `<div class="tcg-card ${sel}" onclick="seleccionarCartaMano(${idx})">
           <div class="tcg-head"><span>${c.nombre.slice(0, 9)}</span><span>💎${c.coste}</span></div>
-          <img class="tcg-art" src="${c.img || fallbackSrc}" onerror="this.onerror=null; this.src='${fallbackSrc}'"/>
+          <img class="tcg-art" src="${fallbackSrc}" onerror="this.onerror=null; this.src='${fallbackSrc}'"/>
           <div class="tcg-type">${c.tipo}</div>
           <div class="tcg-foot">${c.tipo === 'Hechizo' ? '✨ +3 ATK' : (c.tipo === 'Edificio' ? '🛡️ +4 DEF' : `⚔️${c.atk} ❤️${c.def}`)}</div>
         </div>`;
@@ -917,7 +917,7 @@
         return `<div class="lane-slot ${tClass}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}">
           <div class="board-unit ${u.floop ? 'floop-active' : ''}">
             <div class="unit-title-tag">${u.nombre}</div>
-            <img class="unit-pop-3d" src="${u.img || fallbackSrc}" onerror="this.onerror=null; this.src='${fallbackSrc}'"/>
+            <img class="unit-pop-3d" src="${fallbackSrc}" onerror="this.onerror=null; this.src='${fallbackSrc}'"/>
             <div class="unit-stats">⚔️${u.atk} ❤️${u.def}</div>
           </div></div>`;
       }).join("");
