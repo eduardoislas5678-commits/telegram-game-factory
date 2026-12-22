@@ -483,7 +483,7 @@
         art = `<path d="M42,124 Q38,54 80,42 Q122,54 118,124 Z" fill="${pal.body}" stroke="${pal.aura}" stroke-width="3"/>${horn}<circle cx="66" cy="74" r="8" fill="#ffffff"/><circle cx="94" cy="74" r="8" fill="#ffffff"/><circle cx="67" cy="74" r="4" fill="#000"/><circle cx="95" cy="74" r="4" fill="#000"/><path d="M60,98 L70,108 L80,98 L90,108 L100,98" fill="none" stroke="${pal.aura}" stroke-width="3.5"/>`;
       }
 
-         return `<svg xmlns="http://w3.org" viewBox="0 0 160 160" style="width:100%;height:100%;display:block;border-radius:8px;"><rect width="160" height="160" rx="14" fill="${pal.c2}"/><circle cx="80" cy="76" r="56" fill="${pal.c1}" opacity="0.45"/><ellipse cx="80" cy="134" rx="48" ry="11" fill="rgba(0,0,0,0.45)"/><circle cx="80" cy="80" r="56" fill="none" stroke="${pal.aura}" stroke-width="2.5" stroke-dasharray="7 5" opacity="0.75"/>${art}</svg>`;
+         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" style="width:100%;height:100%;display:block;border-radius:8px;"><rect width="160" height="160" rx="14" fill="${pal.c2}"/><circle cx="80" cy="76" r="56" fill="${pal.c1}" opacity="0.45"/><ellipse cx="80" cy="134" rx="48" ry="11" fill="rgba(0,0,0,0.45)"/><circle cx="80" cy="80" r="56" fill="none" stroke="${pal.aura}" stroke-width="2.5" stroke-dasharray="7 5" opacity="0.75"/>${art}</svg>`;
 
     }
 
@@ -919,7 +919,7 @@
       box.innerHTML = (estado.manoMio || []).map((c, idx) => {
         if (!c) return `<div class="tcg-card" style="opacity:0.25"><div class="tcg-type">USADA</div></div>`;
         const sel = estado.cartaSeleccionada === idx ? "selected" : "";
-        const fallbackSrc = arteCartaSVG(c);
+        const rawSrc = arteCartaSVG(c); const fallbackSrc = rawSrc.startsWith("data:") ? decodeURIComponent(rawSrc.replace(/^data:image\/svg\+xml;utf8,/, "")) : rawSrc;
         return `<div class="tcg-card ${sel}" onclick="seleccionarCartaMano(${idx})">
           <div class="tcg-head"><span>${c.nombre.slice(0, 9)}</span><span>💎${c.coste}</span></div>
           <div class="tcg-art">${fallbackSrc}</div>
@@ -933,7 +933,7 @@
       const renderSlots = (arr, esMio) => arr.map((u, idx) => {
         if (!u) return `<div class="lane-slot" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}"></div>`;
         const tClass = "t-" + (u.terreno || "Campos Dorados").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
-        const fallbackSrc = arteCartaSVG(u);
+        const rawSrc = arteCartaSVG(u); const fallbackSrc = rawSrc.startsWith("data:") ? decodeURIComponent(rawSrc.replace(/^data:image\/svg\+xml;utf8,/, "")) : rawSrc;
         return `<div class="lane-slot ${tClass}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}">
           <div class="board-unit ${u.floop ? 'floop-active' : ''}">
             <div class="unit-title-tag">${u.nombre}</div>
