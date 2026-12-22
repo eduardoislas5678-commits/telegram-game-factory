@@ -483,8 +483,8 @@
         art = `<path d="M42,124 Q38,54 80,42 Q122,54 118,124 Z" fill="${pal.body}" stroke="${pal.aura}" stroke-width="3"/>${horn}<circle cx="66" cy="74" r="8" fill="#ffffff"/><circle cx="94" cy="74" r="8" fill="#ffffff"/><circle cx="67" cy="74" r="4" fill="#000"/><circle cx="95" cy="74" r="4" fill="#000"/><path d="M60,98 L70,108 L80,98 L90,108 L100,98" fill="none" stroke="${pal.aura}" stroke-width="3.5"/>`;
       }
 
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><radialGradient id="g${id}" cx="50%" cy="38%" r="65%"><stop offset="0%" stop-color="${pal.c1}"/><stop offset="100%" stop-color="${pal.c2}"/></radialGradient></defs><rect width="160" height="160" rx="14" fill="url(#g${id})"/><ellipse cx="80" cy="134" rx="48" ry="11" fill="rgba(0,0,0,0.45)"/><circle cx="80" cy="80" r="56" fill="none" stroke="${pal.aura}" stroke-width="2" stroke-dasharray="7 5" opacity="0.65"/>${art}</svg>`;
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+         return `<svg xmlns="http://w3.org" viewBox="0 0 160 160" style="width:100%;height:100%;display:block;border-radius:8px;"><rect width="160" height="160" rx="14" fill="${pal.c2}"/><circle cx="80" cy="76" r="56" fill="${pal.c1}" opacity="0.45"/><ellipse cx="80" cy="134" rx="48" ry="11" fill="rgba(0,0,0,0.45)"/><circle cx="80" cy="80" r="56" fill="none" stroke="${pal.aura}" stroke-width="2.5" stroke-dasharray="7 5" opacity="0.75"/>${art}</svg>`;
+
     }
 
     function obtenerCupoPum() {
@@ -922,7 +922,7 @@
         const fallbackSrc = arteCartaSVG(c);
         return `<div class="tcg-card ${sel}" onclick="seleccionarCartaMano(${idx})">
           <div class="tcg-head"><span>${c.nombre.slice(0, 9)}</span><span>💎${c.coste}</span></div>
-          <img class="tcg-art" src="${fallbackSrc}" onerror="this.onerror=null; this.src='${fallbackSrc}'"/>
+          <div class="tcg-art">${fallbackSrc}</div>
           <div class="tcg-type">${c.tipo}</div>
           <div class="tcg-foot">${c.tipo === 'Hechizo' ? '✨ +3 ATK' : (c.tipo === 'Edificio' ? '🛡️ +4 DEF' : `⚔️${c.atk} ❤️${c.def}`)}</div>
         </div>`;
@@ -937,7 +937,7 @@
         return `<div class="lane-slot ${tClass}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}">
           <div class="board-unit ${u.floop ? 'floop-active' : ''}">
             <div class="unit-title-tag">${u.nombre}</div>
-            <img class="unit-pop-3d" src="${fallbackSrc}" onerror="this.onerror=null; this.src='${fallbackSrc}'"/>
+            <div class="unit-pop-3d">${fallbackSrc}</div>
             <div class="unit-stats">⚔️${u.atk} ❤️${u.def}</div>
           </div></div>`;
       }).join("");
