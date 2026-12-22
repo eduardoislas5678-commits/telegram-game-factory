@@ -438,53 +438,22 @@
       salaActualId: null, apuestaActual: 0, boteCombate: 0, timerBusqueda: null, historialRetiros: []
     };
 
-    function arteMonstruoSVG(id, nombre) {
-      const temas = {
-        1: { c1: "#ff6b6b", c2: "#b33939", icon: "🔥", sub: "FUEGO" },
-        2: { c1: "#f9ca24", c2: "#e1b12c", icon: "☁️", sub: "AIRE" },
-        3: { c1: "#48dbfb", c2: "#0abde3", icon: "💎", sub: "AGUA" },
-        4: { c1: "#a29bfe", c2: "#5f27cd", icon: "🦇", sub: "OSCURO" }
-      };
-      const t = temas[id] || { c1: "#fdcb6e", c2: "#e17055", icon: "⚔️", sub: "CARTA" };
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${t.c1}"/><stop offset="100%" stop-color="${t.c2}"/></linearGradient></defs>
-        <rect width="160" height="160" rx="18" fill="url(#g)"/>
-        <circle cx="80" cy="68" r="42" fill="rgba(0,0,0,0.28)"/>
-        <text x="80" y="84" font-size="52" text-anchor="middle">${t.icon}</text>
-        <text x="80" y="136" font-family="sans-serif" font-weight="900" font-size="14" fill="#fff" text-anchor="middle">${t.sub}</text>
-      </svg>`;
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+        function rutaImagenCarta(carta) {
+      if (!carta) return "cartas/reverso.webp";
+      if (carta.img) return carta.img;
+      const encontrada = (window.TODAS_LAS_CARTAS || []).find(c => c.id === carta.id);
+      return encontrada ? encontrada.img : "cartas/reverso.webp";
     }
-            function arteCartaSVG(c) {
-      const nom = ((c && c.nombre) || "Criatura").toLowerCase();
-      const ter = (c && c.terreno) || "Campos Dorados";
-      const tipo = (c && c.tipo) || "Criatura";
-      const id = Number((c && c.id) || 1);
-      const pal = ter.includes("Magma") || ter.includes("Fuego") ? { c1: "#ff6b35", c2: "#7f1d1d", aura: "#ffd32a", body: "#2d1414" }
-        : ter.includes("Nube") || ter.includes("Azules") ? { c1: "#38bdf8", c2: "#1e3a8a", aura: "#e0f2fe", body: "#0f172a" }
-        : ter.includes("Cristal") || ter.includes("Dorados") ? { c1: "#facc15", c2: "#854d0e", aura: "#fef08a", body: "#272009" }
-        : { c1: "#a855f7", c2: "#3b0764", aura: "#f5d0fe", body: "#1e0736" };
 
-      let art = "";
-      if (tipo === "Edificio" || nom.includes("torre") || nom.includes("castillo") || nom.includes("muro") || nom.includes("horno")) {
-        art = `<rect x="44" y="54" width="72" height="72" rx="6" fill="${pal.body}" stroke="${pal.aura}" stroke-width="3"/><polygon points="40,54 40,38 54,38 54,48 68,48 68,36 92,36 92,48 106,48 106,38 120,38 120,54" fill="${pal.aura}"/><rect x="68" y="88" width="24" height="38" rx="12" fill="${pal.c1}" stroke="${pal.aura}" stroke-width="2"/><circle cx="62" cy="70" r="6" fill="${pal.aura}"/><circle cx="98" cy="70" r="6" fill="${pal.aura}"/>`;
-      } else if (tipo === "Hechizo" || nom.includes("poción") || nom.includes("rayo") || nom.includes("bomba") || nom.includes("lluvia") || nom.includes("tormenta")) {
-        art = `<polygon points="88,22 48,84 78,84 66,138 114,70 84,70" fill="${pal.aura}" stroke="#ffffff" stroke-width="3"/><circle cx="46" cy="46" r="7" fill="${pal.aura}"/><circle cx="116" cy="112" r="8" fill="${pal.aura}"/><circle cx="114" cy="42" r="5" fill="#ffffff"/>`;
-      } else if (nom.includes("tiburón") || nom.includes("tiburon") || nom.includes("ballena") || nom.includes("pez") || nom.includes("cocodrilo")) {
-        art = `<path d="M28,94 Q68,36 132,78 Q106,114 28,94 Z" fill="${pal.body}" stroke="${pal.aura}" stroke-width="3"/><polygon points="74,56 88,28 96,58" fill="${pal.aura}"/><polygon points="28,94 14,74 22,94 14,114" fill="${pal.aura}"/><circle cx="106" cy="74" r="6" fill="#ffffff"/><circle cx="108" cy="74" r="3" fill="#000"/><path d="M84,92 L92,98 L100,92 L108,98 L116,92" fill="none" stroke="#ffffff" stroke-width="2.5"/>`;
-      } else if (nom.includes("dragón") || nom.includes("dragon") || nom.includes("fénix") || nom.includes("murciélago") || nom.includes("búho")) {
-        art = `<path d="M22,64 Q44,34 64,66 L54,92 Z" fill="${pal.aura}" opacity="0.85"/><path d="M138,64 Q116,34 96,66 L106,92 Z" fill="${pal.aura}" opacity="0.85"/><ellipse cx="80" cy="84" rx="28" ry="38" fill="${pal.body}" stroke="${pal.aura}" stroke-width="3"/><polygon points="64,52 54,28 74,46" fill="${pal.aura}"/><polygon points="96,52 106,28 86,46" fill="${pal.aura}"/><circle cx="70" cy="70" r="6" fill="${pal.aura}"/><circle cx="90" cy="70" r="6" fill="${pal.aura}"/><path d="M68,92 Q80,104 92,92" fill="none" stroke="#ff4d4d" stroke-width="3"/>`;
-      } else if (nom.includes("cactus") || nom.includes("árbol") || nom.includes("espantapájaros") || nom.includes("caballero") || nom.includes("gólem")) {
-        art = `<rect x="64" y="34" width="32" height="92" rx="16" fill="${pal.body}" stroke="${pal.aura}" stroke-width="3"/><path d="M64,74 L42,74 L42,52" fill="none" stroke="${pal.aura}" stroke-width="10" stroke-linecap="round"/><path d="M96,68 L118,68 L118,46" fill="none" stroke="${pal.aura}" stroke-width="10" stroke-linecap="round"/><circle cx="73" cy="56" r="5" fill="${pal.aura}"/><circle cx="87" cy="56" r="5" fill="${pal.aura}"/><polygon points="62,36 80,18 98,36" fill="${pal.aura}"/>`;
-      } else if (nom.includes("reloj") || nom.includes("tostadora") || nom.includes("caldera") || nom.includes("caldero")) {
-        art = `<circle cx="80" cy="80" r="44" fill="${pal.body}" stroke="${pal.aura}" stroke-width="5"/><circle cx="80" cy="80" r="34" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 6"/><line x1="80" y1="80" x2="80" y2="54" stroke="${pal.aura}" stroke-width="4" stroke-linecap="round"/><line x1="80" y1="80" x2="102" y2="86" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="80" r="5" fill="${pal.aura}"/>`;
-      } else {
-        const horn = (id % 2 === 0) ? `<polygon points="56,54 42,26 70,46" fill="${pal.aura}"/><polygon points="104,54 118,26 90,46" fill="${pal.aura}"/>` : `<polygon points="68,46 80,22 92,46" fill="${pal.aura}"/>`;
-        art = `<path d="M42,124 Q38,54 80,42 Q122,54 118,124 Z" fill="${pal.body}" stroke="${pal.aura}" stroke-width="3"/>${horn}<circle cx="66" cy="74" r="8" fill="#ffffff"/><circle cx="94" cy="74" r="8" fill="#ffffff"/><circle cx="67" cy="74" r="4" fill="#000"/><circle cx="95" cy="74" r="4" fill="#000"/><path d="M60,98 L70,108 L80,98 L90,108 L100,98" fill="none" stroke="${pal.aura}" stroke-width="3.5"/>`;
-      }
+    function arteMonstruoSVG(id, nombre) {
+      const encontrada = (window.TODAS_LAS_CARTAS || []).find(c => c.id === id);
+      if (encontrada && encontrada.img) return encontrada.img;
+      if (id >= 1 && id <= 4) return `cartas/lider_${id}.webp`;
+      return "cartas/reverso.webp";
+    }
 
-         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" style="width:100%;height:100%;display:block;border-radius:8px;"><rect width="160" height="160" rx="14" fill="${pal.c2}"/><circle cx="80" cy="76" r="56" fill="${pal.c1}" opacity="0.45"/><ellipse cx="80" cy="134" rx="48" ry="11" fill="rgba(0,0,0,0.45)"/><circle cx="80" cy="80" r="56" fill="none" stroke="${pal.aura}" stroke-width="2.5" stroke-dasharray="7 5" opacity="0.75"/>${art}</svg>`;
-
+    function arteCartaSVG(c) {
+      return rutaImagenCarta(c);
     }
 
     function obtenerCupoPum() {
@@ -919,10 +888,10 @@
       box.innerHTML = (estado.manoMio || []).map((c, idx) => {
         if (!c) return `<div class="tcg-card" style="opacity:0.25"><div class="tcg-type">USADA</div></div>`;
         const sel = estado.cartaSeleccionada === idx ? "selected" : "";
-        const rawSrc = arteCartaSVG(c); const fallbackSrc = rawSrc.startsWith("data:") ? decodeURIComponent(rawSrc.replace(/^data:image\/svg\+xml;utf8,/, "")) : rawSrc;
+        const imgSrc = rutaImagenCarta(c);
         return `<div class="tcg-card ${sel}" onclick="seleccionarCartaMano(${idx})">
           <div class="tcg-head"><span>${c.nombre.slice(0, 9)}</span><span>💎${c.coste}</span></div>
-          <div class="tcg-art">${fallbackSrc}</div>
+          <img class="tcg-art" src="${imgSrc}" style="object-position: center 36%;" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
           <div class="tcg-type">${c.tipo}</div>
           <div class="tcg-foot">${c.tipo === 'Hechizo' ? '✨ +3 ATK' : (c.tipo === 'Edificio' ? '🛡️ +4 DEF' : `⚔️${c.atk} ❤️${c.def}`)}</div>
         </div>`;
@@ -933,11 +902,11 @@
       const renderSlots = (arr, esMio) => arr.map((u, idx) => {
         if (!u) return `<div class="lane-slot" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}"></div>`;
         const tClass = "t-" + (u.terreno || "Campos Dorados").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
-        const rawSrc = arteCartaSVG(u); const fallbackSrc = rawSrc.startsWith("data:") ? decodeURIComponent(rawSrc.replace(/^data:image\/svg\+xml;utf8,/, "")) : rawSrc;
+        const imgSrc = rutaImagenCarta(u);
         return `<div class="lane-slot ${tClass}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}">
           <div class="board-unit ${u.floop ? 'floop-active' : ''}">
             <div class="unit-title-tag">${u.nombre}</div>
-            <div class="unit-pop-3d">${fallbackSrc}</div>
+            <img class="unit-pop-3d" src="${imgSrc}" style="object-position: center 36%;" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
             <div class="unit-stats">⚔️${u.atk} ❤️${u.def}</div>
           </div></div>`;
       }).join("");
@@ -947,7 +916,6 @@
       actualizarUI();
     }
 
-    function tocarCarrilMio(idx) {
       if (Number(estado.turnoDe) !== Number(userTg.id)) return alert("⏳ Espera tu turno.");
       if (estado.cartaSeleccionada !== null) {
         const carta = estado.manoMio[estado.cartaSeleccionada];
