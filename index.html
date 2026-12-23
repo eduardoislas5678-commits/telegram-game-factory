@@ -624,7 +624,7 @@
         const av = document.getElementById("uiAvatar");
         av.onerror = () => { av.src = arteMonstruoSVG(estado.lider.id, estado.lider.nombre); };
         av.src = estado.lider.img;
-        document.getElementById("uiLiderNombre").innerText = `👑 ${estado.lider.nombre}`;
+        const ln = document.getElementById("uiLiderNombre"); if (ln) ln.innerText = `👑 ${estado.lider.nombre}`;
       }
             const h1 = document.getElementById("hpMioTxt") || document.getElementById("uiHpMio"); if (h1) h1.innerText = `${estado.hpMio} HP`;
       const h2 = document.getElementById("hpRivalTxt") || document.getElementById("uiHpRival"); if (h2) h2.innerText = `${estado.hpRival} HP`;
