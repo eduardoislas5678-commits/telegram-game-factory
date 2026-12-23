@@ -312,41 +312,33 @@
     </div>
   </div>
 
-    <div id="scr-combate" class="screen">
-    <div class="battle-arena-full">
-      <div class="rival-seat">
-        <div style="display:flex; align-items:center; gap:7px;">
-          <img id="uiRivalAvatar" class="rival-avatar-3d" src="" />
-          <div>
-            <div id="uiRivalNombre" style="font-weight:900; font-size:12px; color:var(--gold)">👹 Rival Conectado</div>
-            <div id="uiEstadoTurno" style="font-size:10px; font-weight:900; color:var(--green)">🟢 TU TURNO · Baja carta o gira 90°</div>
-          </div>
-        </div>
-        <div style="text-align:right">
-          <div id="hpRivalTxt" style="font-weight:900; font-size:11px">25 HP</div>
-          <div class="hp-bar"><div id="hpRivalBar" class="hp-fill" style="background:var(--red); width:100%"></div></div>
-        </div>
+      <div id="scr-combate" class="screen" style="padding:0; max-width:480px;">
+    <div id="battleArenaBg" class="battle-arena-full">
+      <div class="scroll-hud-rival">
+        <div id="hpRivalTxt" class="scroll-hp-big">25 HP</div>
+        <div class="scroll-sub">🏆 Bote: <span id="uiBoteCombate">180</span> 🪙</div>
       </div>
+      <div id="uiRivalNombre" class="scroll-name-tag" style="left:8%;">RIVAL</div>
+
+      <div class="scroll-hud-mio">
+        <div id="hpMioTxt" class="scroll-hp-big" style="color:#009432;">25 HP</div>
+        <div class="scroll-sub">🪙 <span id="uiMonedasCombate">0</span></div>
+      </div>
+      <div id="uiMioNombre" class="scroll-name-tag" style="left:53%;">JUGADOR</div>
 
       <div class="board-3d-stage">
         <div class="board-3d-plane">
           <div id="lanesRival" class="lanes-grid"></div>
-          <div style="text-align:center; padding:3px; background:rgba(0,0,0,0.75); border-radius:8px; font-size:10px; font-weight:900; color:var(--gold); margin:4px 0;">
-            🏆 BOTE: <span id="uiBoteCombate">180</span> 🪙 · TOCA CARTA EN MESA PARA GIRAR 90° (FLOOP)
-          </div>
           <div id="lanesMio" class="lanes-grid"></div>
         </div>
       </div>
 
-      <div>
-        <div id="handMio" class="hand-grid"></div>
-        <div class="hero-hud" style="margin-bottom:5px">
-          <span id="uiMioNombre" style="font-weight:900">👑 Tú</span>
-          <span id="hpMioTxt" style="font-weight:900">25 HP</span>
-          <div class="hp-bar"><div id="hpMioBar" class="hp-fill" style="width:100%"></div></div>
-        </div>
-        <button id="btnAtacarTurno" class="btn-wacky btn-red" style="width:100%; font-size:13px; padding:10px" onclick="ejecutarCombate()">⚔️ ¡ATACAR Y PASAR TURNO!</button>
+      <div class="rune-bar-controls">
+        <div id="uiEstadoTurno" class="turno-pill">🟢 TU TURNO · Elige carta</div>
+        <button id="btnAtacarTurno" class="btn-wacky btn-red" style="padding:6px 10px; font-size:10.5px; margin:0;" onclick="ejecutarCombate()">⚔️ ATACAR</button>
       </div>
+
+      <div id="handMio" class="hand-grid"></div>
     </div>
   </div>
 
