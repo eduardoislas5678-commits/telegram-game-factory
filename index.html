@@ -796,25 +796,40 @@
       }
     });
 
+        function construirObjetoCarta(c) {
+      return {
+        id: c.id, nombre: c.nombre, tipo: c.tipo || "Criatura",
+        terreno: c.terreno || "Tierras de Magma", coste: c.coste || 1,
+        atk: c.atk || 3, def: c.def || 3, maxDef: c.def || 3,
+        img: c.img || "", floop: false, golpeado: false
+      };
+    }
+
     function prepararCartasIniciales() {
       const lista = window.TODAS_LAS_CARTAS || [];
-      const fallback = { id: 101, nombre: "Dragón Magma", tipo: "Criatura", terreno: "Tierras de Magma", coste: 1, atk: 4, def: 4, img: "" };
       const pool = lista.filter(c => c.origen === "sobre");
-      const mazo = (estado.mazoActivo || []).map(id => lista.find(c => c.id === id)).filter(Boolean);
-      const criaturas = mazo.filter(c => c.tipo === "Criatura");
-      const mesa = Array.from({ length: 4 }, (_, i) => {
-        const c = criaturas[i] || pool.find(x => x.tipo === "Criatura") || pool[i] || fallback;
-        return { id: c.id, nombre: c.nombre, tipo: c.tipo || "Criatura", terreno: c.terreno || "Tierras de Magma", atk: c.atk || 3, def: c.def || 3, img: c.img || "", floop: false };
-      });
-      const mano = Array.from({ length: 4 }, (_, i) => {
-        const c = mazo[(i + 4) % Math.max(1, mazo.length)] || pool[(i + 8) % Math.max(1, pool.length)] || fallback;
-        return { id: c.id, nombre: c.nombre, tipo: c.tipo || "Criatura", terreno: c.terreno || "Tierras de Magma", coste: c.coste || 1, atk: c.atk || 2, def: c.def || 3, img: c.img || "" };
-      });
+      let mazoCompleto = (estado.mazoActivo || []).map(id => lista.find(c => c.id === id)).filter(Boolean);
+      if (mazoCompleto.length < 8) mazoCompleto = [...mazoCompleto, ...pool.slice(0, 16)];
+      const baraja = [...mazoCompleto].sort(() => Math.random() - 0.5).map(construirObjetoCarta);
+      const mesa = [null, null, null, null];
+      const mano = baraja.splice(0, 4);
+      estado.pilaRobo = baraja;
       return { mesa, mano };
     }
 
+    function robarCartaNoUsada() {
+      if (estado.pilaRobo && estado.pilaRobo.length > 0) return estado.pilaRobo.shift();
+      const lista = window.TODAS_LAS_CARTAS || [];
+      const idsEnMano = new Set((estado.manoMio || []).filter(Boolean).map(x => x.id));
+      const disponibles = lista.filter(c => c.origen === "sobre" && !idsEnMano.has(c.id));
+      if (disponibles.length > 0) {
+        return construirObjetoCarta(disponibles[Math.floor(Math.random() * disponibles.length)]);
+      }
+      return null;
+    }
+
     async function reembolsarBusquedaActual(mensaje) {
-             mostrarComic("MOTIVO: " + (mensaje || "SIN MENSAJE"));                                     
+      mostrarComic("MOTIVO: " + (mensaje || "SIN MENSAJE"));
       clearInterval(estado.timerBusqueda);
       if (db && estado.salaActualId) {
         await db.from("salas_pvp").delete().eq("id", estado.salaActualId);
@@ -830,19 +845,30 @@
       if (mensaje) alert(mensaje);
     }
 
-    async function cancelarBusqueda() {if (Date.now() - (estado.inicioBusqueda || 0) < 2000) return;
+    async function cancelarBusqueda() {
+      if (Date.now() - (estado.inicioBusqueda || 0) < 2000) return;
       await reembolsarBusquedaActual("✅ Búsqueda cancelada. Tus monedas fueron reembolsadas al instante.");
     }
 
-        function entrarMesaTeletransportada(apuesta, nombreRival, salaData) {
+    function entrarMesaTeletransportada(apuesta, nombreRival, salaData) {
       estado.apuestaActual = 0;
       estado.boteCombate = Math.floor(apuesta * 2 * 0.90);
+      const paridadSala = (Number(salaData?.id || 0) % 2) === 0;
+      estado.tocaTableroVerde = estado.esJugador1 ? paridadSala : !paridadSala;
+      estado.turnoNumero = 1;
+
+      const arenaEl = document.getElementById("battleArenaBg");
+      if (arenaEl) {
+        arenaEl.style.backgroundImage = estado.tocaTableroVerde
+          ? "url('./mesa_combate_verde.webp')"
+          : "url('./mesa_combate_marron.webp')";
+      }
+
       const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
       setTxt("uiBoteCombate", estado.boteCombate.toLocaleString());
-      setTxt("uiRivalNombre", `👹 ${nombreRival}`);
-      setTxt("uiMioNombre", `👤 @${estado.username || "Tú"}`);
-
-            try { const rAv = document.getElementById("uiRivalAvatar"); if (rAv && typeof arteMonstruoSVG === "function") rAv.src = arteMonstruoSVG(estado.esJugador1 ? 4 : 1, nombreRival); } catch (e0) {}
+      setTxt("uiMonedasCombate", estado.monedas.toLocaleString());
+      setTxt("uiRivalNombre", nombreRival);
+      setTxt("uiMioNombre", userTg.username ? `@${userTg.username}` : "Tú");
 
       try { sincronizarDesdeSala(salaData); } catch (e1) {}
       try { abrirPantalla("combate"); } catch (e2) {}
@@ -855,6 +881,7 @@
         sincronizarDesdeSala(sala);
         if (sala.estado === "finalizada" && sala.ganador_id) {
           clearInterval(estado.pollCombate);
+          clearInterval(estado.intervaloRelojTurno);
           const ganeYo = Number(sala.ganador_id) === Number(userTg.id);
           estado.salaActualId = null;
           if (ganeYo) {
@@ -870,6 +897,36 @@
       }, 1500);
     }
 
+    function iniciarRelojTurno(esMiTurno) {
+      clearInterval(estado.intervaloRelojTurno);
+      estado.timerTurnoSeg = 20;
+      const lbl = document.getElementById("uiEstadoTurno");
+      estado.intervaloRelojTurno = setInterval(() => {
+        estado.timerTurnoSeg--;
+        if (lbl) {
+          const furiaTxt = (estado.turnoNumero || 1) >= 6 ? " · 🔥 ×2 ATK" : "";
+          lbl.innerText = esMiTurno
+            ? `🟢 TU TURNO (${estado.timerTurnoSeg}s)${furiaTxt}`
+            : `🔴 RIVAL (${estado.timerTurnoSeg}s)${furiaTxt}`;
+        }
+        if (estado.timerTurnoSeg <= 0) {
+          clearInterval(estado.intervaloRelojTurno);
+          if (esMiTurno) {
+            mostrarComic("⏰ ¡TIEMPO! ATAQUE AUTO");
+            ejecutarCombate();
+          }
+        }
+      }, 1000);
+    }
+
+    function aplicarBonoTerreno(carta) {
+      const t = (carta.terreno || "").toLowerCase();
+      const esVerde = t.includes("agua") || t.includes("aire") || t.includes("azul") || t.includes("dulce") || t.includes("planta");
+      const coincide = estado.tocaTableroVerde ? esVerde : !esVerde;
+      if (coincide) { carta.atk += 1; return true; }
+      return false;
+    }
+
     function sincronizarDesdeSala(sala) {
       estado.turnoDe = sala.turno_de;
       estado.hpMio = estado.esJugador1 ? sala.hp_j1 : sala.hp_j2;
@@ -878,16 +935,14 @@
       estado.carrilesRival = (estado.esJugador1 ? sala.tablero_j2 : sala.tablero_j1) || [null, null, null, null];
 
       const esMiTurno = Number(estado.turnoDe) === Number(userTg.id);
+      iniciarRelojTurno(esMiTurno);
       const lbl = document.getElementById("uiEstadoTurno");
       const btn = document.getElementById("btnAtacarTurno");
-      if (lbl) {
-        lbl.innerText = esMiTurno ? "🟢 TU TURNO · Baja carta o gira 90°" : "🔴 TURNO DEL RIVAL · Esperando jugada...";
-        lbl.style.color = esMiTurno ? "var(--green)" : "var(--gold)";
-      }
+      if (lbl) lbl.style.color = esMiTurno ? "var(--green)" : "var(--gold)";
       if (btn) {
         btn.disabled = !esMiTurno;
         btn.style.opacity = esMiTurno ? "1" : "0.5";
-        btn.innerText = esMiTurno ? "⚔️ ¡ATACAR Y PASAR TURNO!" : "⏳ ESPERANDO AL RIVAL...";
+        btn.innerText = esMiTurno ? "⚔️ ATACAR" : "⏳ RIVAL";
       }
       renderTableroCombate();
     }
@@ -895,59 +950,69 @@
     function seleccionarCartaMano(idx) {
       if (Number(estado.turnoDe) !== Number(userTg.id)) return alert("⏳ Espera tu turno para bajar cartas.");
       estado.cartaSeleccionada = (estado.cartaSeleccionada === idx) ? null : idx;
-      renderManoCombate();
+      renderTableroCombate();
     }
 
-            function renderManoCombate() {
+    function renderManoCombate() {
       const box = document.getElementById("handMio");
       if (!box) return;
       box.innerHTML = (estado.manoMio || []).map((c, idx) => {
-        if (!c) return `<div class="tcg-card" style="opacity:0.25; min-height:110px; display:flex; align-items:center; justify-content:center;"><div class="tcg-type">USADA</div></div>`;
+        if (!c) return `<div class="tcg-card" style="opacity:0.25;"><span style="font-size:9px; color:#333; font-weight:900;">VACÍO</span></div>`;
         const sel = estado.cartaSeleccionada === idx ? "selected" : "";
         const imgSrc = rutaImagenCarta(c);
-        return `<div class="tcg-card ${sel}" style="padding:0; background:#1a110b; overflow:hidden; aspect-ratio: 4/5;" onclick="seleccionarCartaMano(${idx})">
-           <img src="${imgSrc}" style="width:100%; height:100%; object-fit:cover; transform:scale(1.14); display:block;" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
+        return `<div class="tcg-card ${sel}" onclick="seleccionarCartaMano(${idx})">
+          <img src="${imgSrc}" style="width:100%; height:100%; object-fit:contain; display:block;" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
         </div>`;
       }).join("");
     }
 
     function renderTableroCombate() {
+      const hayCartaSel = estado.cartaSeleccionada !== null;
       const renderSlots = (arr, esMio) => arr.map((u, idx) => {
-        if (!u) return `<div class="lane-slot" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}"></div>`;
-        const tClass = "t-" + (u.terreno || "Campos Dorados").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
+        const resalte = (esMio && hayCartaSel) ? "selectable-slot" : "";
+        if (!u) return `<div class="lane-slot ${resalte}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}"></div>`;
         const imgSrc = rutaImagenCarta(u);
-        return `<div class="lane-slot ${tClass}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}">
+        const hpBadge = u.golpeado ? `<div class="hit-hp-badge">❤️ ${u.def} HP</div>` : "";
+        return `<div class="lane-slot ${resalte}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}">
           <div class="board-unit ${u.floop ? 'floop-active' : ''}">
-            <div class="unit-title-tag">${u.nombre}</div>
-            <img class="unit-pop-3d" src="${imgSrc}" style="object-position: center 36%;" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
-            <div class="unit-stats">⚔️${u.atk} ❤️${u.def}</div>
-          </div></div>`;
+            <img class="unit-pop-3d" src="${imgSrc}" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
+            ${hpBadge}
+          </div>
+        </div>`;
       }).join("");
+
       document.getElementById("lanesRival").innerHTML = renderSlots(estado.carrilesRival, false);
       document.getElementById("lanesMio").innerHTML = renderSlots(estado.carrilesMios, true);
       renderManoCombate();
       actualizarUI();
     }
-      function tocarCarrilMio(idx) {
+
+    function tocarCarrilMio(idx) {
       if (Number(estado.turnoDe) !== Number(userTg.id)) return alert("⏳ Espera tu turno.");
       if (estado.cartaSeleccionada !== null) {
         const carta = estado.manoMio[estado.cartaSeleccionada];
         if (!carta) return;
         const actual = estado.carrilesMios[idx];
+
         if (carta.tipo === "Hechizo" && actual) {
           actual.atk += 3;
-          mostrarComic("✨ HECHIZO +3 ATK!");
+          mostrarComic("✨ +3 ATK!");
         } else if (carta.tipo === "Edificio" && actual) {
           actual.def += 4;
-          mostrarComic("🏰 EDIFICIO +4 DEF!");
+          actual.golpeado = true;
+          mostrarComic("🏰 +4 HP!");
         } else {
-          estado.carrilesMios[idx] = { ...carta, floop: false };
-          mostrarComic(`🃏 ¡${carta.nombre}!`);
+          const nuevaCriatura = { ...carta, floop: false, golpeado: false };
+          const dioBono = aplicarBonoTerreno(nuevaCriatura);
+          estado.carrilesMios[idx] = nuevaCriatura;
+          mostrarComic(dioBono ? `🌿 ¡${carta.nombre} (+1 ATK)!` : `🌀 ¡${carta.nombre}!`);
         }
-        estado.manoMio[estado.cartaSeleccionada] = null;
+
+        estado.manoMio[estado.cartaSeleccionada] = robarCartaNoUsada();
         estado.cartaSeleccionada = null;
         return renderTableroCombate();
       }
+
       const u = estado.carrilesMios[idx];
       if (!u || u.floop) return;
       u.floop = true;
@@ -958,18 +1023,25 @@
 
     async function ejecutarCombate() {
       if (Number(estado.turnoDe) !== Number(userTg.id)) return;
+      clearInterval(estado.intervaloRelojTurno);
+      estado.turnoNumero = (estado.turnoNumero || 1) + 1;
+      const multFuria = estado.turnoNumero >= 6 ? 2 : 1;
+      if (estado.turnoNumero === 6) mostrarComic("🔥 ¡FURIA ×2 ATK!");
+
       let danoTotal = 0;
       const misNuevos = estado.carrilesMios.map(m => m ? { ...m, floop: false } : null);
       const rivalNuevos = [...estado.carrilesRival];
 
       misNuevos.forEach((m, i) => {
         if (!m) return;
+        const poder = m.atk * multFuria;
         const r = rivalNuevos[i];
         if (r) {
-          r.def -= m.atk;
+          r.def -= poder;
+          r.golpeado = true;
           if (r.def <= 0) rivalNuevos[i] = null;
         } else {
-          danoTotal += m.atk;
+          danoTotal += poder;
         }
       });
 
