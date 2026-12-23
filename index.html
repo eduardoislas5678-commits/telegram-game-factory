@@ -889,7 +889,7 @@
         if (!c) return `<div class="tcg-card" style="opacity:0.25; min-height:110px; display:flex; align-items:center; justify-content:center;"><div class="tcg-type">USADA</div></div>`;
         const sel = estado.cartaSeleccionada === idx ? "selected" : "";
         const imgSrc = rutaImagenCarta(c);
-        return `<div class="tcg-card ${sel}" style="padding:0; background:none; overflow:hidden; aspect-ratio:1/1;" onclick="seleccionarCartaMano(${idx})">
+        return `<div class="tcg-card ${sel}" style="padding:0; background:none; overflow:hidden; usa aspect-ratio: 4/5;" onclick="seleccionarCartaMano(${idx})">
           <img src="${imgSrc}" style="width:100%; height:100%; object-fit:fill; display:block; border-radius:6px;" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
         </div>`;
       }).join("");
