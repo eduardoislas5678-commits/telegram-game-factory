@@ -909,7 +909,10 @@
           ? "url('./mesa_combate_verde.webp')"
           : "url('./mesa_combate_marron.webp')";
       }
-
+            const avMio = document.getElementById("imgAvatarMio");
+      const avRiv = document.getElementById("imgAvatarRival");
+      if (avMio) avMio.src = userTg.photo_url || `https://dicebear.com{encodeURIComponent(userTg.first_name || "Finn")}`;
+      if (avRiv) avRiv.src = (salaData && salaData.avatar_rival) ? salaData.avatar_rival : `https://dicebear.com{encodeURIComponent((salaData && salaData.nombre_rival) || "Jake")}`;
       const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
       setTxt("uiBoteCombate", estado.boteCombate.toLocaleString());
       setTxt("uiMonedasCombate", estado.monedas.toLocaleString());
