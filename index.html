@@ -970,7 +970,7 @@
       }).join("");
     }
 
-    function renderTableroCombate() {
+        function renderTableroCombate() {
       const hayCartaSel = estado.cartaSeleccionada !== null;
       const renderSlots = (arr, esMio) => arr.map((u, idx) => {
         const resalte = (esMio && hayCartaSel) ? "selectable-slot" : "";
@@ -979,6 +979,7 @@
         const hpBadge = u.golpeado ? `<div class="hit-hp-badge">❤️ ${u.def} HP</div>` : "";
         return `<div class="lane-slot ${resalte}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}">
           <div class="board-unit ${u.floop ? 'floop-active' : ''}">
+            <div class="card-base-shadow"></div>
             <img class="unit-pop-3d" src="${imgSrc}" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
             ${hpBadge}
           </div>
@@ -994,6 +995,11 @@
     function tocarCarrilMio(idx) {
       if (Number(estado.turnoDe) !== Number(userTg.id)) return alert("⏳ Espera tu turno.");
       if (estado.cartaSeleccionada !== null) {
+        if ((estado.accionesRestantes ?? 2) <= 0) {
+          estado.cartaSeleccionada = null;
+          renderTableroCombate();
+          return alert("⚡ Ya usaste tus 2 acciones de este turno. ¡Pulsa ⚔️ ATACAR!");
+        }
         const carta = estado.manoMio[estado.cartaSeleccionada];
         if (!carta) return;
         const actual = estado.carrilesMios[idx];
@@ -1012,8 +1018,12 @@
           mostrarComic(dioBono ? `🌿 ¡${carta.nombre} (+1 ATK)!` : `🌀 ¡${carta.nombre}!`);
         }
 
+        estado.accionesRestantes = Math.max(0, (estado.accionesRestantes ?? 2) - 1);
         estado.manoMio[estado.cartaSeleccionada] = robarCartaNoUsada();
         estado.cartaSeleccionada = null;
+
+        const btn = document.getElementById("btnAtacarTurno");
+        if (btn) btn.innerText = `⚔️ ATACAR (⚡${estado.accionesRestantes})`;
         return renderTableroCombate();
       }
 
