@@ -1011,8 +1011,9 @@
         const hpBadge = u.golpeado ? `<div class="hit-hp-badge">❤️ ${u.def} HP</div>` : "";
         return `<div class="lane-slot ${resalte}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}">
           <div class="board-unit ${u.floop ? 'floop-active' : ''}">
-            <div class="card-base-shadow"></div>
-            <img class="unit-pop-3d" src="${imgSrc}" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
+                        <div class="unit-token-circle">
+              <img class="unit-pop-3d" src="${imgSrc}" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
+            </div>
             ${hpBadge}
           </div>
         </div>`;
