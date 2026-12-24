@@ -1018,16 +1018,20 @@
       const renderSlots = (arr, esMio) => arr.map((u, idx) => {
         const resalte = (esMio && hayCartaSel) ? "selectable-slot" : "";
         if (!u) return `<div class="lane-slot ${resalte}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}"></div>`;
-        const imgSrc = rutaImagenCarta(u);
-        const hpBadge = u.golpeado ? `<div class="hit-hp-badge">❤️ ${u.def} HP</div>` : "";
+                const imgSrc = rutaImagenCarta(u);
+        const colorLado = (esMio ? estado.tocaTableroVerde : !estado.tocaTableroVerde) ? "#4e8d38" : "#7a5230";
         return `<div class="lane-slot ${resalte}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}">
           <div class="board-unit ${u.floop ? 'floop-active' : ''}">
-                        <div class="unit-token-circle">
+            <div class="unit-token-circle" style="--borde-ficha: ${colorLado};">
               <img class="unit-pop-3d" src="${imgSrc}" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
+              <div class="unit-stats-pill">
+                <span class="stat-atk">+${u.atk}</span>
+                <span class="stat-hp">${u.def}</span>
+              </div>
             </div>
-            ${hpBadge}
           </div>
         </div>`;
+
       }).join("");
 
       document.getElementById("lanesRival").innerHTML = renderSlots(estado.carrilesRival, false);
