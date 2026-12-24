@@ -101,22 +101,28 @@
       background-repeat: no-repeat;
       overflow: hidden;
     }
-    .scroll-hud-rival {
-      position: absolute; top: 1.8%; left: 17%; width: 28%; height: 7.5%;
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      color: #2b180a; font-weight: 900; text-align: center; line-height: 1.05;
+        .scroll-hud-rival {
+      position: absolute; top: 3.6%; left: 17%; width: 22%;
+      display: flex; flex-direction: column; align-items: center;
+      color: #1a110b; font-weight: 900; text-align: center;
     }
     .scroll-hud-mio {
-      position: absolute; top: 1.8%; left: 62%; width: 31%; height: 7.5%;
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      color: #2b180a; font-weight: 900; text-align: center; line-height: 1.05;
+      position: absolute; top: 3.6%; left: 61%; width: 22%;
+      display: flex; flex-direction: column; align-items: center;
+      color: #1a110b; font-weight: 900; text-align: center;
     }
-    .scroll-hp-big { font-size: 16px; color: #b71540; text-shadow: 0 1px 0 #fff; }
-    .scroll-sub { font-size: 9px; color: #3d2310; }
+    .scroll-hp-big { font-size: 15px; color: #1a110b !important; font-weight: 900; line-height: 1.05; }
+    .scroll-sub { font-size: 9.5px; color: #2b180a; font-weight: 800; line-height: 1.05; }
     .scroll-name-tag {
-      position: absolute; top: 9.6%; font-size: 8.5px; font-weight: 900; color: #1a110b;
-      text-align: center; width: 20%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      position: absolute; top: 9.8%; font-size: 9px; font-weight: 900; color: #1a110b;
+      text-align: center; width: 24%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .avatar-circle-hud {
+      position: absolute; top: 1.5%; width: 13.8%; aspect-ratio: 1 / 1;
+      border-radius: 50%; object-fit: cover; background: #2b180a; z-index: 4;
+    }
+    .avatar-rival-pos { left: 2.3%; }
+    .avatar-mio-pos { right: 2.3%; }
     .board-3d-stage { position: absolute; top: 39.5%; left: 6%; width: 88%; height: 35%; perspective: 650px; }
     .board-3d-plane {
       width: 100%; height: 100%; transform: rotateX(22deg); transform-style: preserve-3d;
