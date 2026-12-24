@@ -1013,7 +1013,13 @@
       }).join("");
     }
 
-        function renderTableroCombate() {
+            function renderTableroCombate(forzar = false) {
+      const firmaActual = JSON.stringify({ m: estado.carrilesMios, r: estado.carrilesRival, s: estado.cartaSeleccionada, t: estado.tocaTableroVerde });
+      if (!forzar && estado.ultimaFirmaTablero === firmaActual) {
+        renderManoCombate();
+        return actualizarUI();
+      }
+      estado.ultimaFirmaTablero = firmaActual;
       const hayCartaSel = estado.cartaSeleccionada !== null;
       const renderSlots = (arr, esMio) => arr.map((u, idx) => {
         const resalte = (esMio && hayCartaSel) ? "selectable-slot" : "";
