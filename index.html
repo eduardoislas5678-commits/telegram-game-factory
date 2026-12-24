@@ -921,15 +921,24 @@
       if (coincide) { carta.atk += 1; return true; }
       return false;
     }
-
     function sincronizarDesdeSala(sala) {
+      const turnoAnterior = estado.turnoDe;
       estado.turnoDe = sala.turno_de;
       estado.hpMio = estado.esJugador1 ? sala.hp_j1 : sala.hp_j2;
       estado.hpRival = estado.esJugador1 ? sala.hp_j2 : sala.hp_j1;
-      estado.carrilesMios = (estado.esJugador1 ? sala.tablero_j1 : sala.tablero_j2) || [null, null, null, null];
-      estado.carrilesRival = (estado.esJugador1 ? sala.tablero_j2 : sala.tablero_j1) || [null, null, null, null];
 
       const esMiTurno = Number(estado.turnoDe) === Number(userTg.id);
+
+      if (esMiTurno && Number(turnoAnterior) !== Number(userTg.id)) {
+        estado.accionesRestantes = 2;
+        estado.carrilesMios = (estado.esJugador1 ? sala.tablero_j1 : sala.tablero_j2) || [null, null, null, null];
+      } else if (!esMiTurno) {
+        estado.carrilesMios = (estado.esJugador1 ? sala.tablero_j1 : sala.tablero_j2) || [null, null, null, null];
+      }
+      estado.carrilesRival = (estado.esJugador1 ? sala.tablero_j2 : sala.tablero_j1) || [null, null, null, null];
+
+      if (esMiTurno && typeof estado.accionesRestantes !== "number") estado.accionesRestantes = 2;
+
       iniciarRelojTurno(esMiTurno);
       const lbl = document.getElementById("uiEstadoTurno");
       const btn = document.getElementById("btnAtacarTurno");
@@ -937,7 +946,7 @@
       if (btn) {
         btn.disabled = !esMiTurno;
         btn.style.opacity = esMiTurno ? "1" : "0.5";
-        btn.innerText = esMiTurno ? "⚔️ ATACAR" : "⏳ RIVAL";
+        btn.innerText = esMiTurno ? `⚔️ ATACAR (⚡${estado.accionesRestantes})` : "⏳ RIVAL";
       }
       renderTableroCombate();
     }
