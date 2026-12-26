@@ -1097,9 +1097,11 @@
       renderTableroCombate();
     }
 
-    async function ejecutarCombate() {
-      if (Number(estado.turnoDe) !== Number(userTg.id)) return;
+        async function ejecutarCombate() {
+      if (Number(estado.turnoDe) !== Number(userTg.id) || estado.guardandoTurno) return;
+      estado.guardandoTurno = true;
       clearInterval(estado.intervaloRelojTurno);
+
       estado.turnoNumero = (estado.turnoNumero || 1) + 1;
       const multFuria = estado.turnoNumero >= 6 ? 2 : 1;
       if (estado.turnoNumero === 6) mostrarComic("🔥 ¡FURIA ×2 ATK!");
@@ -1125,18 +1127,39 @@
       estado.hpRival = nuevaHpRival;
       estado.carrilesMios = misNuevos;
       estado.carrilesRival = rivalNuevos;
-      mostrarComic(danoTotal > 0 ? `¡-${danoTotal} HP!` : "¡CHOQUE!");
-      renderTableroCombate();
+      mostrarComic(danoTotal > 0 ? `💥 ¡-${danoTotal} HP!` : "⚔️ ¡CHOQUE!");
+      renderTableroCombate(true);
 
       if (db && estado.salaActualId) {
-        const { data: sala } = await db.from("salas_pvp").select("*").eq("id", estado.salaActualId).maybeSingle();
-        if (!sala) return;
+        const { data: sala, error: errSel } = await db.from("salas_pvp").select("*").eq("id", estado.salaActualId).maybeSingle();
+        if (errSel || !sala) {
+          estado.guardandoTurno = false;
+          return alert("⚠️ Error leyendo sala: " + (errSel?.message || "Sala no encontrada"));
+        }
+
         const siguienteTurno = estado.esJugador1 ? sala.jugador2_id : sala.jugador1_id;
         const fin = nuevaHpRival === 0;
+
         const payload = estado.esJugador1
           ? { hp_j2: nuevaHpRival, tablero_j1: misNuevos, tablero_j2: rivalNuevos, turno_de: siguienteTurno, estado: fin ? "finalizada" : "en_curso", ganador_id: fin ? userTg.id : null }
           : { hp_j1: nuevaHpRival, tablero_j2: misNuevos, tablero_j1: rivalNuevos, turno_de: siguienteTurno, estado: fin ? "finalizada" : "en_curso", ganador_id: fin ? userTg.id : null };
-        await db.from("salas_pvp").update(payload).eq("id", estado.salaActualId);
+
+        const { data: actualizada, error: errUpd } = await db
+          .from("salas_pvp")
+          .update(payload)
+          .eq("id", estado.salaActualId)
+          .select()
+          .maybeSingle();
+
+        estado.guardandoTurno = false;
+
+        if (errUpd || !actualizada) {
+          return alert("🚨 SUPABASE BLOQUEÓ EL ATAQUE: " + (errUpd ? errUpd.message : "0 filas actualizadas (revisa política UPDATE/RLS en salas_pvp)"));
+        }
+
+        sincronizarDesdeSala(actualizada);
+      } else {
+        estado.guardandoTurno = false;
       }
     }
 
