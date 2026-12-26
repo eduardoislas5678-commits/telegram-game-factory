@@ -1209,7 +1209,9 @@
         const fin = nuevaHpRival === 0;
         const faltaSegundoAtacante = Boolean(sala.listo_j1 && sala.listo_j2) && !fin;
         const siguienteFase = fin ? "combate" : (faltaSegundoAtacante ? "combate" : "despliegue");
-        const siguienteTurno = estado.esJugador1 ? sala.jugador2_id : sala.jugador1_id;
+                const siguienteTurno = faltaSegundoAtacante
+          ? (estado.esJugador1 ? sala.jugador2_id : sala.jugador1_id)
+          : userTg.id;
 
         const payloadCombate = estado.esJugador1
           ? {
