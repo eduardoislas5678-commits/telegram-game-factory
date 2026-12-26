@@ -1079,7 +1079,7 @@
         const imgSrc = rutaImagenCarta(u);
         const colorLado = (esMio ? estado.tocaTableroVerde : !estado.tocaTableroVerde) ? "#4e8d38" : "#7a5230";
         return `<div class="lane-slot ${resalte}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}">
-          <div class="board-unit ${u.floop ? 'floop-active' : ''}">
+                <div class="board-unit ${u.floop ? 'floop-active' : ''}" data-tipo="${u.tipo || 'Criatura'}" data-atk="${u.atk || 0}">
             <div class="unit-token-circle" style="--borde-ficha: ${colorLado};">
               <img class="unit-pop-3d" src="${imgSrc}" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
             </div>
