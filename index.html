@@ -975,7 +975,7 @@
       if (coincide) { carta.atk += 1; return true; }
       return false;
     }
-        function sincronizarDesdeSala(sala) {
+           function sincronizarDesdeSala(sala) {
       if (estado.guardandoTurno) return;
       const faseAnterior = estado.faseCombate;
       const turnoAnterior = estado.turnoDe;
@@ -993,8 +993,8 @@
         if (faseAnterior !== "despliegue") {
           estado.accionesRestantes = 2;
           estado.carrilesMios = (estado.esJugador1 ? sala.tablero_j1 : sala.tablero_j2) || [null, null, null, null];
+          estado.carrilesRival = (estado.esJugador1 ? sala.tablero_j2 : sala.tablero_j1) || [null, null, null, null];
         }
-        estado.carrilesRival = estado.carrilesRival || [null, null, null, null];
       } else {
         if (faseAnterior !== "combate" || Number(turnoAnterior) !== Number(userTg.id)) {
           estado.carrilesMios = (estado.esJugador1 ? sala.tablero_j1 : sala.tablero_j2) || [null, null, null, null];
@@ -1011,7 +1011,7 @@
       if (lbl) {
         lbl.style.color = esMiTurno ? "var(--green)" : "var(--gold)";
         if (esFaseDespliegue) {
-          lbl.innerText = yoListo ? "⏳ ESPERANDO AL RIVAL..." : `🃏 BAJA TUS CARTAS (⚡${estado.accionesRestantes ?? 2})`;
+          lbl.innerText = yoListo ? "⏳ ESPERANDO AL RIVAL..." : `🃏 ELIGE HASTA 2 (⚡${estado.accionesRestantes ?? 2})`;
         } else {
           lbl.innerText = esMiTurno ? "🟢 TU TURNO DE ATACAR" : "🔴 ATACA EL RIVAL";
         }
@@ -1078,11 +1078,11 @@
     function tocarCarrilMio(idx) {
       if (estado.faseCombate !== "despliegue" && Number(estado.turnoDe) !== Number(userTg.id)) return alert("⏳ Espera tu turno.");
       if (estado.cartaSeleccionada !== null) {
-        if (estado.faseCombate !== "despliegue") return alert("⚔️ Solo puedes bajar cartas en la fase de despliegue.");
+        if (estado.faseCombate !== "despliegue") return alert("⚔️ Solo puedes bajar cartas antes de pulsar ✅ LISTO.");
         if ((estado.accionesRestantes ?? 2) <= 0) {
           estado.cartaSeleccionada = null;
           renderTableroCombate();
-          return alert("⚡ Ya bajaste tus 2 cartas. ¡Pulsa ✅ LISTO!");
+          return alert("⚡ Ya bajaste 2 cartas. ¡Pulsa ✅ LISTO!");
         }
         const carta = estado.manoMio[estado.cartaSeleccionada];
         if (!carta) return;
@@ -1107,7 +1107,7 @@
         estado.cartaSeleccionada = null;
 
         const lbl = document.getElementById("uiEstadoTurno");
-        if (lbl) lbl.innerText = `🃏 BAJA TUS CARTAS (⚡${estado.accionesRestantes})`;
+        if (lbl) lbl.innerText = `🃏 ELIGE HASTA 2 (⚡${estado.accionesRestantes})`;
         return renderTableroCombate();
       }
 
@@ -1120,6 +1120,10 @@
     }
 
     async function ejecutarCombate() {
+      const ahora = Date.now();
+      if (estado.ultimoClickCombate && (ahora - estado.ultimoClickCombate) < 800) return;
+      estado.ultimoClickCombate = ahora;
+
       if (estado.guardandoTurno) return;
       estado.guardandoTurno = true;
       clearInterval(estado.intervaloRelojTurno);
@@ -1131,26 +1135,29 @@
           return alert("⚠️ Error leyendo sala: " + (errSel?.message || "Sala no encontrada"));
         }
 
-                if ((sala.fase || "despliegue") === "despliegue") {
+        if ((sala.fase || "despliegue") === "despliegue") {
+          const yaEstoyListo = estado.esJugador1 ? sala.listo_j1 : sala.listo_j2;
+          if (yaEstoyListo) {
+            estado.guardandoTurno = false;
+            return;
+          }
+
           const otroListo = estado.esJugador1 ? sala.listo_j2 : sala.listo_j1;
           const ambosListos = Boolean(otroListo);
-
-          const primerAtacante = (Number(sala.turno_de) === Number(sala.jugador1_id))
-            ? sala.jugador2_id
-            : sala.jugador1_id;
+          const primerAtacante = sala.turno_de || sala.jugador1_id;
 
           const payloadDespliegue = estado.esJugador1
             ? {
                 tablero_j1: estado.carrilesMios,
                 listo_j1: true,
                 fase: ambosListos ? "combate" : "despliegue",
-                turno_de: ambosListos ? primerAtacante : sala.turno_de
+                turno_de: primerAtacante
               }
             : {
                 tablero_j2: estado.carrilesMios,
                 listo_j2: true,
                 fase: ambosListos ? "combate" : "despliegue",
-                turno_de: ambosListos ? primerAtacante : sala.turno_de
+                turno_de: primerAtacante
               };
 
           const { data: actDesp, error: errDesp } = await db
