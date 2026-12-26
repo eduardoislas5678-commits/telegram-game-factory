@@ -976,6 +976,7 @@
       return false;
     }
     function sincronizarDesdeSala(sala) {
+      if (estado.guardandoTurno) return;
       const turnoAnterior = estado.turnoDe;
       estado.turnoDe = sala.turno_de;
       estado.hpMio = estado.esJugador1 ? sala.hp_j1 : sala.hp_j2;
