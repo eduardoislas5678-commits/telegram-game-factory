@@ -155,6 +155,24 @@
       0% { transform: scale(0.3) rotate(180deg); opacity: 0; }
       100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
+        @keyframes embestidaAtaque {
+      0% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-30px) scale(1.2); filter: drop-shadow(0 0 14px #ffdd59); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    @keyframes pulsoEscudo {
+      0%, 100% { transform: scale(1); filter: none; }
+      50% { transform: scale(1.08); filter: drop-shadow(0 0 14px #0fbcf9) brightness(1.35); }
+    }
+    @keyframes sacudidaGolpe {
+      0%, 100% { transform: translateX(0); filter: none; }
+      25% { transform: translateX(-8px); filter: brightness(2) sepia(1) hue-rotate(-50deg) saturate(5); }
+      75% { transform: translateX(8px); }
+    }
+    .anim-atacar { animation: embestidaAtaque 0.45s ease-out !important; }
+    .anim-escudo { animation: pulsoEscudo 0.45s ease-out !important; }
+    .anim-golpeado { animation: sacudidaGolpe 0.45s ease-out !important; }
+
     .board-unit.floop-active { transform: rotate(90deg) scale(0.86) !important; filter: drop-shadow(0 0 8px #ffdd59); }
             .card-base-shadow { display: none; }
     .unit-token-circle {
