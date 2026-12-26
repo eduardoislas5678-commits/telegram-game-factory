@@ -1131,22 +1131,26 @@
           return alert("⚠️ Error leyendo sala: " + (errSel?.message || "Sala no encontrada"));
         }
 
-        if ((sala.fase || "despliegue") === "despliegue") {
+                if ((sala.fase || "despliegue") === "despliegue") {
           const otroListo = estado.esJugador1 ? sala.listo_j2 : sala.listo_j1;
           const ambosListos = Boolean(otroListo);
+
+          const primerAtacante = (Number(sala.turno_de) === Number(sala.jugador1_id))
+            ? sala.jugador2_id
+            : sala.jugador1_id;
 
           const payloadDespliegue = estado.esJugador1
             ? {
                 tablero_j1: estado.carrilesMios,
                 listo_j1: true,
                 fase: ambosListos ? "combate" : "despliegue",
-                turno_de: ambosListos ? sala.jugador1_id : sala.turno_de
+                turno_de: ambosListos ? primerAtacante : sala.turno_de
               }
             : {
                 tablero_j2: estado.carrilesMios,
                 listo_j2: true,
                 fase: ambosListos ? "combate" : "despliegue",
-                turno_de: ambosListos ? sala.jugador1_id : sala.turno_de
+                turno_de: ambosListos ? primerAtacante : sala.turno_de
               };
 
           const { data: actDesp, error: errDesp } = await db
@@ -1196,9 +1200,9 @@
         renderTableroCombate(true);
 
         const fin = nuevaHpRival === 0;
-        const pasaAJ2 = estado.esJugador1 && !fin;
-        const siguienteFase = fin ? "combate" : (pasaAJ2 ? "combate" : "despliegue");
-        const siguienteTurno = pasaAJ2 ? sala.jugador2_id : sala.jugador1_id;
+        const faltaSegundoAtacante = Boolean(sala.listo_j1 && sala.listo_j2) && !fin;
+        const siguienteFase = fin ? "combate" : (faltaSegundoAtacante ? "combate" : "despliegue");
+        const siguienteTurno = estado.esJugador1 ? sala.jugador2_id : sala.jugador1_id;
 
         const payloadCombate = estado.esJugador1
           ? {
@@ -1207,8 +1211,8 @@
               tablero_j2: rivalNuevos,
               fase: siguienteFase,
               turno_de: siguienteTurno,
-              listo_j1: pasaAJ2 ? true : false,
-              listo_j2: pasaAJ2 ? true : false,
+              listo_j1: false,
+              listo_j2: faltaSegundoAtacante,
               estado: fin ? "finalizada" : "en_curso",
               ganador_id: fin ? userTg.id : null
             }
@@ -1218,7 +1222,7 @@
               tablero_j1: rivalNuevos,
               fase: siguienteFase,
               turno_de: siguienteTurno,
-              listo_j1: false,
+              listo_j1: faltaSegundoAtacante,
               listo_j2: false,
               estado: fin ? "finalizada" : "en_curso",
               ganador_id: fin ? userTg.id : null
