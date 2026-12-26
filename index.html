@@ -1199,7 +1199,26 @@
         estado.turnoNumero = (estado.turnoNumero || 1) + 1;
         const multFuria = estado.turnoNumero >= 6 ? 2 : 1;
         if (estado.turnoNumero === 6) mostrarComic("🔥 ¡FURIA ×2 ATK!");
-
+            document.querySelectorAll("#lanesMio .board-unit").forEach(el => {
+          const atk = Number(el.dataset.atk || 0);
+          const esEdificio = el.dataset.tipo === "Edificio";
+          if (atk <= 0) {
+            el.classList.remove("anim-escudo");
+            void el.offsetWidth;
+            el.classList.add("anim-escudo");
+          } else {
+            const claseAnim = esEdificio ? "anim-escudo" : "anim-atacar";
+            el.classList.remove("anim-atacar", "anim-escudo");
+            void el.offsetWidth;
+            el.classList.add(claseAnim);
+          }
+        });
+        document.querySelectorAll("#lanesRival .board-unit").forEach(el => {
+          el.classList.remove("anim-golpeado");
+          void el.offsetWidth;
+          el.classList.add("anim-golpeado");
+        });
+        await new Promise(r => setTimeout(r, 420));
         let danoTotal = 0;
         const misNuevos = estado.carrilesMios.map(m => m ? { ...m, floop: false } : null);
         const rivalNuevos = [...estado.carrilesRival];
