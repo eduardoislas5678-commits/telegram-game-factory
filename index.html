@@ -975,39 +975,61 @@
       if (coincide) { carta.atk += 1; return true; }
       return false;
     }
-    function sincronizarDesdeSala(sala) {
+        function sincronizarDesdeSala(sala) {
       if (estado.guardandoTurno) return;
+      const faseAnterior = estado.faseCombate;
       const turnoAnterior = estado.turnoDe;
+
+      estado.faseCombate = sala.fase || "despliegue";
       estado.turnoDe = sala.turno_de;
       estado.hpMio = estado.esJugador1 ? sala.hp_j1 : sala.hp_j2;
       estado.hpRival = estado.esJugador1 ? sala.hp_j2 : sala.hp_j1;
 
-      const esMiTurno = Number(estado.turnoDe) === Number(userTg.id);
+      const yoListo = estado.esJugador1 ? sala.listo_j1 : sala.listo_j2;
+      const esFaseDespliegue = estado.faseCombate === "despliegue";
+      const esMiTurno = esFaseDespliegue ? !yoListo : (Number(estado.turnoDe) === Number(userTg.id));
 
-      if (esMiTurno && Number(turnoAnterior) !== Number(userTg.id)) {
-        estado.accionesRestantes = 2;
-        estado.carrilesMios = (estado.esJugador1 ? sala.tablero_j1 : sala.tablero_j2) || [null, null, null, null];
-      } else if (!esMiTurno) {
-        estado.carrilesMios = (estado.esJugador1 ? sala.tablero_j1 : sala.tablero_j2) || [null, null, null, null];
+      if (esFaseDespliegue) {
+        if (faseAnterior !== "despliegue") {
+          estado.accionesRestantes = 2;
+          estado.carrilesMios = (estado.esJugador1 ? sala.tablero_j1 : sala.tablero_j2) || [null, null, null, null];
+        }
+        estado.carrilesRival = estado.carrilesRival || [null, null, null, null];
+      } else {
+        if (faseAnterior !== "combate" || Number(turnoAnterior) !== Number(userTg.id)) {
+          estado.carrilesMios = (estado.esJugador1 ? sala.tablero_j1 : sala.tablero_j2) || [null, null, null, null];
+        }
+        estado.carrilesRival = (estado.esJugador1 ? sala.tablero_j2 : sala.tablero_j1) || [null, null, null, null];
       }
-      estado.carrilesRival = (estado.esJugador1 ? sala.tablero_j2 : sala.tablero_j1) || [null, null, null, null];
 
-      if (esMiTurno && typeof estado.accionesRestantes !== "number") estado.accionesRestantes = 2;
+      if (faseAnterior !== estado.faseCombate || Number(turnoAnterior) !== Number(estado.turnoDe)) {
+        iniciarRelojTurno(esMiTurno);
+      }
 
-      iniciarRelojTurno(esMiTurno);
       const lbl = document.getElementById("uiEstadoTurno");
       const btn = document.getElementById("btnAtacarTurno");
-      if (lbl) lbl.style.color = esMiTurno ? "var(--green)" : "var(--gold)";
+      if (lbl) {
+        lbl.style.color = esMiTurno ? "var(--green)" : "var(--gold)";
+        if (esFaseDespliegue) {
+          lbl.innerText = yoListo ? "⏳ ESPERANDO AL RIVAL..." : `🃏 BAJA TUS CARTAS (⚡${estado.accionesRestantes ?? 2})`;
+        } else {
+          lbl.innerText = esMiTurno ? "🟢 TU TURNO DE ATACAR" : "🔴 ATACA EL RIVAL";
+        }
+      }
       if (btn) {
         btn.disabled = !esMiTurno;
         btn.style.opacity = esMiTurno ? "1" : "0.5";
-        btn.innerText = esMiTurno ? `⚔️ ATACAR (⚡${estado.accionesRestantes})` : "⏳ RIVAL";
+        if (esFaseDespliegue) {
+          btn.innerText = yoListo ? "⏳ LISTO" : "✅ LISTO";
+        } else {
+          btn.innerText = esMiTurno ? "⚔️ ATACAR" : "⏳ RIVAL";
+        }
       }
-      renderTableroCombate();
+      renderTableroCombate(true);
     }
 
     function seleccionarCartaMano(idx) {
-      if (Number(estado.turnoDe) !== Number(userTg.id)) return alert("⏳ Espera tu turno para bajar cartas.");
+      if (estado.faseCombate !== "despliegue") return alert("⚔️ Ahora es fase de ataque. Pulsa ⚔️ ATACAR.");
       estado.cartaSeleccionada = (estado.cartaSeleccionada === idx) ? null : idx;
       renderTableroCombate();
     }
@@ -1025,7 +1047,7 @@
       }).join("");
     }
 
-            function renderTableroCombate(forzar = false) {
+    function renderTableroCombate(forzar = false) {
       const firmaActual = JSON.stringify({ m: estado.carrilesMios, r: estado.carrilesRival, s: estado.cartaSeleccionada, t: estado.tocaTableroVerde });
       if (!forzar && estado.ultimaFirmaTablero === firmaActual) {
         renderManoCombate();
@@ -1036,16 +1058,15 @@
       const renderSlots = (arr, esMio) => arr.map((u, idx) => {
         const resalte = (esMio && hayCartaSel) ? "selectable-slot" : "";
         if (!u) return `<div class="lane-slot ${resalte}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}"></div>`;
-                const imgSrc = rutaImagenCarta(u);
+        const imgSrc = rutaImagenCarta(u);
         const colorLado = (esMio ? estado.tocaTableroVerde : !estado.tocaTableroVerde) ? "#4e8d38" : "#7a5230";
         return `<div class="lane-slot ${resalte}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}">
           <div class="board-unit ${u.floop ? 'floop-active' : ''}">
             <div class="unit-token-circle" style="--borde-ficha: ${colorLado};">
               <img class="unit-pop-3d" src="${imgSrc}" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
-           </div>
+            </div>
           </div>
         </div>`;
-
       }).join("");
 
       document.getElementById("lanesRival").innerHTML = renderSlots(estado.carrilesRival, false);
@@ -1055,12 +1076,13 @@
     }
 
     function tocarCarrilMio(idx) {
-      if (Number(estado.turnoDe) !== Number(userTg.id)) return alert("⏳ Espera tu turno.");
+      if (estado.faseCombate !== "despliegue" && Number(estado.turnoDe) !== Number(userTg.id)) return alert("⏳ Espera tu turno.");
       if (estado.cartaSeleccionada !== null) {
+        if (estado.faseCombate !== "despliegue") return alert("⚔️ Solo puedes bajar cartas en la fase de despliegue.");
         if ((estado.accionesRestantes ?? 2) <= 0) {
           estado.cartaSeleccionada = null;
           renderTableroCombate();
-          return alert("⚡ Ya usaste tus 2 acciones de este turno. ¡Pulsa ⚔️ ATACAR!");
+          return alert("⚡ Ya bajaste tus 2 cartas. ¡Pulsa ✅ LISTO!");
         }
         const carta = estado.manoMio[estado.cartaSeleccionada];
         if (!carta) return;
@@ -1084,8 +1106,8 @@
         estado.manoMio[estado.cartaSeleccionada] = robarCartaNoUsada();
         estado.cartaSeleccionada = null;
 
-        const btn = document.getElementById("btnAtacarTurno");
-        if (btn) btn.innerText = `⚔️ ATACAR (⚡${estado.accionesRestantes})`;
+        const lbl = document.getElementById("uiEstadoTurno");
+        if (lbl) lbl.innerText = `🃏 BAJA TUS CARTAS (⚡${estado.accionesRestantes})`;
         return renderTableroCombate();
       }
 
@@ -1097,38 +1119,10 @@
       renderTableroCombate();
     }
 
-        async function ejecutarCombate() {
-      if (Number(estado.turnoDe) !== Number(userTg.id) || estado.guardandoTurno) return;
+    async function ejecutarCombate() {
+      if (estado.guardandoTurno) return;
       estado.guardandoTurno = true;
       clearInterval(estado.intervaloRelojTurno);
-
-      estado.turnoNumero = (estado.turnoNumero || 1) + 1;
-      const multFuria = estado.turnoNumero >= 6 ? 2 : 1;
-      if (estado.turnoNumero === 6) mostrarComic("🔥 ¡FURIA ×2 ATK!");
-
-      let danoTotal = 0;
-      const misNuevos = estado.carrilesMios.map(m => m ? { ...m, floop: false } : null);
-      const rivalNuevos = [...estado.carrilesRival];
-
-      misNuevos.forEach((m, i) => {
-        if (!m) return;
-        const poder = m.atk * multFuria;
-        const r = rivalNuevos[i];
-        if (r) {
-          r.def -= poder;
-          r.golpeado = true;
-          if (r.def <= 0) rivalNuevos[i] = null;
-        } else {
-          danoTotal += poder;
-        }
-      });
-
-      const nuevaHpRival = Math.max(0, estado.hpRival - danoTotal);
-      estado.hpRival = nuevaHpRival;
-      estado.carrilesMios = misNuevos;
-      estado.carrilesRival = rivalNuevos;
-      mostrarComic(danoTotal > 0 ? `💥 ¡-${danoTotal} HP!` : "⚔️ ¡CHOQUE!");
-      renderTableroCombate(true);
 
       if (db && estado.salaActualId) {
         const { data: sala, error: errSel } = await db.from("salas_pvp").select("*").eq("id", estado.salaActualId).maybeSingle();
@@ -1137,24 +1131,109 @@
           return alert("⚠️ Error leyendo sala: " + (errSel?.message || "Sala no encontrada"));
         }
 
-        const siguienteTurno = estado.esJugador1 ? sala.jugador2_id : sala.jugador1_id;
-        const fin = nuevaHpRival === 0;
+        if ((sala.fase || "despliegue") === "despliegue") {
+          const otroListo = estado.esJugador1 ? sala.listo_j2 : sala.listo_j1;
+          const ambosListos = Boolean(otroListo);
 
-        const payload = estado.esJugador1
-          ? { hp_j2: nuevaHpRival, tablero_j1: misNuevos, tablero_j2: rivalNuevos, turno_de: siguienteTurno, estado: fin ? "finalizada" : "en_curso", ganador_id: fin ? userTg.id : null }
-          : { hp_j1: nuevaHpRival, tablero_j2: misNuevos, tablero_j1: rivalNuevos, turno_de: siguienteTurno, estado: fin ? "finalizada" : "en_curso", ganador_id: fin ? userTg.id : null };
+          const payloadDespliegue = estado.esJugador1
+            ? {
+                tablero_j1: estado.carrilesMios,
+                listo_j1: true,
+                fase: ambosListos ? "combate" : "despliegue",
+                turno_de: ambosListos ? sala.jugador1_id : sala.turno_de
+              }
+            : {
+                tablero_j2: estado.carrilesMios,
+                listo_j2: true,
+                fase: ambosListos ? "combate" : "despliegue",
+                turno_de: ambosListos ? sala.jugador1_id : sala.turno_de
+              };
+
+          const { data: actDesp, error: errDesp } = await db
+            .from("salas_pvp")
+            .update(payloadDespliegue)
+            .eq("id", estado.salaActualId)
+            .select()
+            .maybeSingle();
+
+          estado.guardandoTurno = false;
+          if (errDesp || !actDesp) return alert("🚨 Error guardando despliegue: " + (errDesp?.message || ""));
+          mostrarComic(ambosListos ? "⚔️ ¡A COMBATIR!" : "✅ ¡LISTO! ESPERANDO RIVAL");
+          return sincronizarDesdeSala(actDesp);
+        }
+
+        if (Number(sala.turno_de) !== Number(userTg.id)) {
+          estado.guardandoTurno = false;
+          return;
+        }
+
+        estado.turnoNumero = (estado.turnoNumero || 1) + 1;
+        const multFuria = estado.turnoNumero >= 6 ? 2 : 1;
+        if (estado.turnoNumero === 6) mostrarComic("🔥 ¡FURIA ×2 ATK!");
+
+        let danoTotal = 0;
+        const misNuevos = estado.carrilesMios.map(m => m ? { ...m, floop: false } : null);
+        const rivalNuevos = [...estado.carrilesRival];
+
+        misNuevos.forEach((m, i) => {
+          if (!m) return;
+          const poder = m.atk * multFuria;
+          const r = rivalNuevos[i];
+          if (r) {
+            r.def -= poder;
+            r.golpeado = true;
+            if (r.def <= 0) rivalNuevos[i] = null;
+          } else {
+            danoTotal += poder;
+          }
+        });
+
+        const nuevaHpRival = Math.max(0, estado.hpRival - danoTotal);
+        estado.hpRival = nuevaHpRival;
+        estado.carrilesMios = misNuevos;
+        estado.carrilesRival = rivalNuevos;
+        mostrarComic(danoTotal > 0 ? `💥 ¡-${danoTotal} HP!` : "⚔️ ¡CHOQUE!");
+        renderTableroCombate(true);
+
+        const fin = nuevaHpRival === 0;
+        const pasaAJ2 = estado.esJugador1 && !fin;
+        const siguienteFase = fin ? "combate" : (pasaAJ2 ? "combate" : "despliegue");
+        const siguienteTurno = pasaAJ2 ? sala.jugador2_id : sala.jugador1_id;
+
+        const payloadCombate = estado.esJugador1
+          ? {
+              hp_j2: nuevaHpRival,
+              tablero_j1: misNuevos,
+              tablero_j2: rivalNuevos,
+              fase: siguienteFase,
+              turno_de: siguienteTurno,
+              listo_j1: pasaAJ2 ? true : false,
+              listo_j2: pasaAJ2 ? true : false,
+              estado: fin ? "finalizada" : "en_curso",
+              ganador_id: fin ? userTg.id : null
+            }
+          : {
+              hp_j1: nuevaHpRival,
+              tablero_j2: misNuevos,
+              tablero_j1: rivalNuevos,
+              fase: siguienteFase,
+              turno_de: siguienteTurno,
+              listo_j1: false,
+              listo_j2: false,
+              estado: fin ? "finalizada" : "en_curso",
+              ganador_id: fin ? userTg.id : null
+            };
 
         const { data: actualizada, error: errUpd } = await db
           .from("salas_pvp")
-          .update(payload)
+          .update(payloadCombate)
           .eq("id", estado.salaActualId)
           .select()
           .maybeSingle();
 
         estado.guardandoTurno = false;
-
         if (errUpd || !actualizada) {
-          return alert("🚨 SUPABASE BLOQUEÓ EL ATAQUE: " + (errUpd ? errUpd.message : "0 filas actualizadas (revisa política UPDATE/RLS en salas_pvp)"));
+          return alert("🚨 SUPABASE BLOQUEÓ EL ATAQUE: " + (errUpd ? errUpd.message : "0 filas actualizadas"));
         }
 
         sincronizarDesdeSala(actualizada);
