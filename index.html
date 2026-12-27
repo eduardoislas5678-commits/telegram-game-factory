@@ -373,18 +373,18 @@
     </div>
   </div>
 
-      <div id="scr-combate" class="screen" style="padding:0; max-width:480px;">
+        <div id="scr-combate" class="screen" style="padding:0; max-width:480px;">
     <div id="battleArenaBg" class="battle-arena-full">
-            <img id="imgAvatarRival" class="avatar-circle-hud avatar-rival-pos" src="https://dicebear.com" />
-      <img id="imgAvatarMio" class="avatar-circle-hud avatar-mio-pos" src="https://dicebear.com" />
-      <div class="scroll-hud-rival">
-        <div id="hpRivalTxt" class="scroll-hp-big">25 HP</div>
-        <div class="scroll-sub">🏆 Bote: <span id="uiBoteCombate">180</span> 🪙</div>
+      <img id="imgAvatarRival" class="avatar-circle-hud avatar-rival-pos" src="https://dicebear.com" />
+      <div class="hp-bar-wrap-rival">
+        <div class="hp-bar-label">RIVAL · 🏆 <span id="uiBoteCombate">180</span></div>
+        <div class="hp-bar-outer"><div id="hpRivalBar" class="hp-bar-fill-rival"></div></div>
       </div>
 
-      <div class="scroll-hud-mio">
-        <div id="hpMioTxt" class="scroll-hp-big" style="color:#009432;">25 HP</div>
-        <div class="scroll-sub">🪙 <span id="uiMonedasCombate">0</span></div>
+      <img id="imgAvatarMio" class="avatar-circle-hud avatar-mio-pos" src="https://dicebear.com" />
+      <div class="hp-bar-wrap-mio">
+        <div class="hp-bar-label">TÚ</div>
+        <div class="hp-bar-outer"><div id="hpMioBar" class="hp-bar-fill-mio"></div></div>
       </div>
 
       <div class="board-3d-stage">
@@ -395,11 +395,14 @@
       </div>
 
       <div class="rune-bar-controls">
-        <div id="uiEstadoTurno" class="turno-pill">🟢 TU TURNO · Elige carta</div>
-        <button id="btnAtacarTurno" class="btn-wacky btn-red" style="padding:6px 10px; font-size:10.5px; margin:0;" onclick="ejecutarCombate()">⚔️ ATACAR</button>
+        <div id="uiEstadoTurno" class="turno-pill">🃏 ELIGE HASTA 2 CARTAS</div>
       </div>
 
       <div id="handMio" class="hand-grid"></div>
+
+      <button id="btnCambiarMano" class="btn-esfera-cambiar">🔄3</button>
+      <button id="btnListoTurno" class="btn-marron-listo" onclick="ejecutarCombate()">LISTO</button>
+      <button id="btnAtacarTurno" class="btn-verde-atacar" onclick="ejecutarCombate()">ATACAR</button>
     </div>
   </div>
 
