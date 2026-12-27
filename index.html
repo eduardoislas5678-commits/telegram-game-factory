@@ -1093,15 +1093,15 @@
       renderTableroCombate();
     }
 
-    function renderManoCombate() {
+        function renderManoCombate() {
       const box = document.getElementById("handMio");
       if (!box) return;
       box.innerHTML = (estado.manoMio || []).map((c, idx) => {
-        if (!c) return `<div class="tcg-card" style="opacity:0.25;"><span style="font-size:9px; color:#333; font-weight:900;">VACÍO</span></div>`;
+        if (!c) return `<div class="tcg-card" style="opacity:0.25;"><span style="font-size:9px; color:#fff; font-weight:900;">VACÍO</span></div>`;
         const sel = estado.cartaSeleccionada === idx ? "selected" : "";
         const imgSrc = rutaImagenCarta(c);
         return `<div class="tcg-card ${sel}" onclick="seleccionarCartaMano(${idx})">
-          <img src="${imgSrc}" style="width:100%; height:100%; object-fit:contain; display:block;" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
+          <img src="${imgSrc}" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
         </div>`;
       }).join("");
     }
