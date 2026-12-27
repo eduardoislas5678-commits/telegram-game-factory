@@ -922,11 +922,10 @@
       estado.turnoNumero = 1;
 
       const arenaEl = document.getElementById("battleArenaBg");
-      if (arenaEl) {
-        arenaEl.style.backgroundImage = estado.tocaTableroVerde
-          ? "url('./mesa_combate_verde.webp')"
-          : "url('./mesa_combate_marron.webp')";
+            if (arenaEl) {
+        arenaEl.style.backgroundImage = "url('./IMG-20261227-WA0005.jpg')";
       }
+      
             const avMio = document.getElementById("imgAvatarMio");
       const avRiv = document.getElementById("imgAvatarRival");
       if (avMio) avMio.src = userTg.photo_url || `https://dicebear.com{encodeURIComponent(userTg.first_name || "Finn")}`;
