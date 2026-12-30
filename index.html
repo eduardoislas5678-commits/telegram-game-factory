@@ -1260,14 +1260,15 @@
       const renderSlots = (arr, esMio) => arr.map((u, idx) => {
         const resalte = (esMio && hayCartaSel) ? "selectable-slot" : "";
         if (!u) return `<div class="lane-slot ${resalte}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}"></div>`;
-        const imgSrc = rutaImagenCarta(u);
+                const imgSrc = rutaImagenCarta(u);
+        const imgMounstruo = imgSrc.replace("cartas/", "mounstruos/").replace(".webp", ".jpg");
         const colorLado = (esMio ? estado.tocaTableroVerde : !estado.tocaTableroVerde) ? "#4e8d38" : "#7a5230";
         return `<div class="lane-slot ${resalte}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}">
-                <div class="board-unit ${u.floop ? 'floop-active' : ''}" data-tipo="${u.tipo || 'Criatura'}" data-atk="${u.atk || 0}">
-            <div class="unit-token-circle" style="--borde-ficha: ${colorLado};">
-              <img class="unit-pop-3d" src="${imgSrc}" onerror="this.onerror=null; this.src='cartas/reverso.webp';" />
+          <div class="board-unit ${u.floop ? 'floop-active' : ''}" data-tipo="${u.tipo || 'Criatura'}" data-atk="${u.atk || 0}">
+            <div class="unit-base-3d" style="--borde-ficha: ${colorLado};">
+              <img class="unit-cutout-img" src="${imgMounstruo}" onload="limpiarFondoNegroFicha(this, '${imgMounstruo}')" onerror="this.onerror=null; this.src='${imgSrc}';" />
             </div>
-          </div>
+          </div>`;
         </div>`;
       }).join("");
 
