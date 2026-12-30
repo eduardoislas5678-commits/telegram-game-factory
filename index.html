@@ -1182,6 +1182,72 @@
         </div>`;
       }).join("");
     }
+    
+    const cacheFichasSinFondo = {};
+
+    function limpiarFondoNegroFicha(imgEl, srcOriginal) {
+      if (!srcOriginal || srcOriginal.includes("reverso.webp")) return;
+      if (cacheFichasSinFondo[srcOriginal]) {
+        if (imgEl.src !== cacheFichasSinFondo[srcOriginal]) imgEl.src = cacheFichasSinFondo[srcOriginal];
+        return;
+      }
+
+      const temp = new Image();
+      temp.crossOrigin = "anonymous";
+      temp.onload = () => {
+        try {
+          const w = temp.naturalWidth, h = temp.naturalHeight;
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(temp, 0, 0);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const px = imgData.data;
+          const visitado = new Uint8Array(w * h);
+          const pila = [0, w - 1, (h - 1) * w, w * h - 1];
+
+          const esNegroExterior = (idx) => {
+            const p = idx * 4;
+            return px[p] < 28 && px[p + 1] < 28 && px[p + 2] < 28;
+          };
+
+          while (pila.length > 0) {
+            const pos = pila.pop();
+            if (visitado[pos]) continue;
+            visitado[pos] = 1;
+            if (!esNegroExterior(pos)) continue;
+            px[pos * 4 + 3] = 0;
+            const x = pos % w, y = (pos / w) | 0;
+            if (x > 0) pila.push(pos - 1);
+            if (x < w - 1) pila.push(pos + 1);
+            if (y > 0) pila.push(pos - w);
+            if (y < h - 1) pila.push(pos + w);
+          }
+          ctx.putImageData(imgData, 0, 0);
+
+          let minX = w, minY = h, maxX = 0, maxY = 0;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              if (px[(y * w + x) * 4 + 3] > 25) {
+                if (x < minX) minX = x; if (x > maxX) maxX = x;
+                if (y < minY) minY = y; if (y > maxY) maxY = y;
+              }
+            }
+          }
+
+          if (maxX > minX && maxY > minY) {
+            const cw = maxX - minX + 1, ch = maxY - minY + 1;
+            const out = document.createElement("canvas");
+            out.width = cw; out.height = ch;
+            out.getContext("2d").drawImage(c, minX, minY, cw, ch, 0, 0, cw, ch);
+            cacheFichasSinFondo[srcOriginal] = out.toDataURL("image/png");
+            imgEl.src = cacheFichasSinFondo[srcOriginal];
+          }
+        } catch (e) {}
+      };
+      temp.src = srcOriginal;
+    }
 
     function renderTableroCombate(forzar = false) {
       const firmaActual = JSON.stringify({ m: estado.carrilesMios, r: estado.carrilesRival, s: estado.cartaSeleccionada, t: estado.tocaTableroVerde });
