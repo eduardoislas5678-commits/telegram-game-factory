@@ -189,15 +189,31 @@
     .anim-escudo { animation: pulsoEscudo 0.45s ease-out !important; }
     .anim-golpeado { animation: sacudidaGolpe 0.45s ease-out !important; }
 
-    .unit-token-circle {
-      position: relative; z-index: 5; width: 62px; height: 62px;
-      border-radius: 10px; overflow: hidden;
-      border: 2.5px solid var(--borde-ficha, #7a5230);
-      box-shadow: 0 6px 10px rgba(0, 0, 0, 0.75);
-      animation: monsterFloat 1.8s infinite ease-in-out;
-      background: var(--borde-ficha, #7a5230);
+        .unit-base-3d {
+      position: relative;
+      z-index: 5;
+      width: 64px;
+      height: 54px;
+      border-radius: 10px;
+      border: 2.5px solid var(--borde-ficha, #4e8d38);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0.55));
+      box-shadow: 0 5px 0 #2d1606, 0 9px 12px rgba(0, 0, 0, 0.78);
+      transform: perspective(280px) rotateX(36deg);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: visible;
     }
-    .unit-pop-3d { width: 100%; height: 100%; object-fit: cover; object-position: center 28%; transform: scale(1.65); display: block; }
+    .unit-cutout-img {
+      width: 118%;
+      height: 132%;
+      object-fit: contain;
+      object-position: bottom center;
+      transform: rotateX(-36deg) translateY(-10px);
+      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.75));
+      pointer-events: none;
+    }
+
     .unit-stats-pill { position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; z-index: 8; }
     .stat-atk { background: #ff4757; color: #fff; font-size: 8.5px; font-weight: 900; padding: 1px 4px; border-radius: 5px; border: 1.5px solid #1a110b; }
     .stat-hp { background: #ffa502; color: #1a110b; font-size: 8.5px; font-weight: 900; padding: 1px 4px; border-radius: 5px; border: 1.5px solid #1a110b; }
