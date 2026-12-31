@@ -1278,48 +1278,56 @@
       actualizarUI();
     }
 
-    function tocarCarrilMio(idx) {
-      if (estado.faseCombate !== "despliegue" && Number(estado.turnoDe) !== Number(userTg.id)) return alert("⏳ Espera tu turno.");
-      if (estado.cartaSeleccionada !== null) {
-        if (estado.faseCombate !== "despliegue") return alert("⚔️ Solo puedes bajar cartas antes de pulsar ✅ LISTO.");
-        if ((estado.accionesRestantes ?? 2) <= 0) {
-          estado.cartaSeleccionada = null;
-          renderTableroCombate();
-          return alert("⚡ Ya bajaste 2 cartas. ¡Pulsa ✅ LISTO!");
-        }
-        const carta = estado.manoMio[estado.cartaSeleccionada];
-        if (!carta) return;
-        const actual = estado.carrilesMios[idx];
-
-        if (carta.tipo === "Hechizo" && actual) {
-          actual.atk += 3;
-          mostrarComic("✨ +3 ATK!");
-        } else if (carta.tipo === "Edificio" && actual) {
-          actual.def += 4;
-          actual.golpeado = true;
-          mostrarComic("🏰 +4 HP!");
-        } else {
-          const nuevaCriatura = { ...carta, floop: false, golpeado: false };
-          const dioBono = aplicarBonoTerreno(nuevaCriatura);
-          estado.carrilesMios[idx] = nuevaCriatura;
-          mostrarComic(dioBono ? `🌿 ¡${carta.nombre} (+1 ATK)!` : `🌀 ¡${carta.nombre}!`);
-        }
-
-        estado.accionesRestantes = Math.max(0, (estado.accionesRestantes ?? 2) - 1);
-        estado.manoMio[estado.cartaSeleccionada] = robarCartaNoUsada();
-        estado.cartaSeleccionada = null;
-
-        const lbl = document.getElementById("uiEstadoTurno");
-        if (lbl) lbl.innerText = `🃏 ELIGE HASTA 2 (⚡${estado.accionesRestantes})`;
+        function tocarCarrilMio(idx) {
+      if (estado.faseCombate !== "despliegue" && Number(estado.turnoDe) !== Number(userTg.id)) {
+        return mostrarComic("⏳ ESPERA TU TURNO");
+      }
+      if (estado.cartaSeleccionada === null) {
+        const u = estado.carrilesMios[idx];
+        if (!u || u.floop) return;
+        u.floop = true;
+        u.atk += 2;
+        mostrarComic("¡FLOOP 90° (+2 ATK)!");
         return renderTableroCombate();
       }
+      if (estado.faseCombate !== "despliegue") {
+        return mostrarComic("⚔️ FASE DE ATAQUE");
+      }
+      if ((estado.accionesRestantes ?? 2) <= 0) {
+        estado.cartaSeleccionada = null;
+        renderTableroCombate();
+        return mostrarComic("✅ YA BAJASTE 2 · PULSA LISTO");
+      }
 
-      const u = estado.carrilesMios[idx];
-      if (!u || u.floop) return;
-      u.floop = true;
-      u.atk += 2;
-      mostrarComic("¡FLOOP 90° (+2 ATK)!");
-      renderTableroCombate();
+      const carta = estado.manoMio[estado.cartaSeleccionada];
+      if (!carta) return;
+      const actual = estado.carrilesMios[idx];
+
+      if (carta.tipo === "Hechizo" && actual) {
+        actual.atk += 3;
+        mostrarComic("✨ +3 ATK!");
+      } else if (carta.tipo === "Edificio" && actual) {
+        actual.def += 4;
+        actual.golpeado = true;
+        mostrarComic("🏰 +4 HP!");
+      } else if (actual) {
+        return mostrarComic("🚫 CARRIL OCUPADO");
+      } else {
+        const nuevaCriatura = { ...carta, floop: false, golpeado: false };
+        const dioBono = aplicarBonoTerreno(nuevaCriatura);
+        estado.carrilesMios[idx] = nuevaCriatura;
+        mostrarComic(dioBono ? `✨ ¡${carta.nombre} (+1 ATK)!` : `⚡ ¡${carta.nombre}!`);
+      }
+
+      estado.accionesRestantes = Math.max(0, (estado.accionesRestantes ?? 2) - 1);
+      estado.manoMio[estado.cartaSeleccionada] = robarCartaNoUsada();
+      estado.cartaSeleccionada = null;
+
+      const lbl = document.getElementById("uiEstadoTurno");
+      if (lbl) lbl.innerText = estado.accionesRestantes > 0
+        ? `🃏 ELIGE HASTA 2 (⚡${estado.accionesRestantes})`
+        : `✅ LISTO PARA COMBATIR`;
+      return renderTableroCombate();
     }
 
     async function ejecutarCombate() {
