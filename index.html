@@ -1283,7 +1283,8 @@
       if (estado.faseCombate !== "despliegue" && Number(estado.turnoDe) !== Number(userTg.id)) {
         return mostrarComic("⏳ ESPERA TU TURNO");
       }
-      if (estado.cartaSeleccionada === null) {
+       if (estado.cartaSeleccionada === null) {
+
         const u = estado.carrilesMios[idx];
         if (!u || u.floop) return;
         u.floop = true;
