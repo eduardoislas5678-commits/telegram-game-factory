@@ -1283,15 +1283,8 @@
       if (estado.faseCombate !== "despliegue" && Number(estado.turnoDe) !== Number(userTg.id)) {
         return mostrarComic("⏳ ESPERA TU TURNO");
       }
-       if (estado.cartaSeleccionada === null) {
+             if (estado.cartaSeleccionada === null) return;
 
-        const u = estado.carrilesMios[idx];
-        if (!u || u.floop) return;
-        u.floop = true;
-        u.atk += 2;
-        mostrarComic("¡FLOOP 90° (+2 ATK)!");
-        return renderTableroCombate();
-      }
       if (estado.faseCombate !== "despliegue") {
         return mostrarComic("⚔️ FASE DE ATAQUE");
       }
