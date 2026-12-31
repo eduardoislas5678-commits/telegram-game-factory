@@ -1254,9 +1254,12 @@
         return actualizarUI();
       }
       estado.ultimaFirmaTablero = firmaActual;
-      const hayCartaSel = estado.cartaSeleccionada !== null;
+            const hayCartaSel = estado.cartaSeleccionada !== null;
+      const cartaSelObj = hayCartaSel ? estado.manoMio[estado.cartaSeleccionada] : null;
+      const esApoyo = cartaSelObj && (cartaSelObj.tipo === "Hechizo" || cartaSelObj.tipo === "Edificio");
       const renderSlots = (arr, esMio) => arr.map((u, idx) => {
-        const resalte = (esMio && hayCartaSel) ? "selectable-slot" : "";
+        const puedeUsar = esMio && hayCartaSel && (esApoyo ? Boolean(u) : !u);
+        const resalte = puedeUsar ? "selectable-slot" : "";
         if (!u) return `<div class="lane-slot ${resalte}" onclick="${esMio ? `tocarCarrilMio(${idx})` : ''}"></div>`;
                 const imgSrc = rutaImagenCarta(u);
         const imgMounstruo = imgSrc.replace("cartas/", "mounstruos/").replace(".webp", ".jpg");
