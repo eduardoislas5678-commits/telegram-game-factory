@@ -189,28 +189,26 @@
     .anim-escudo { animation: pulsoEscudo 0.45s ease-out !important; }
     .anim-golpeado { animation: sacudidaGolpe 0.45s ease-out !important; }
 
-        .unit-base-3d {
+          .unit-base-3d {
       position: relative;
       z-index: 5;
-      width: 64px;
-      height: 54px;
-      border-radius: 10px;
-      border: 2.5px solid var(--borde-ficha, #4e8d38);
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0.55));
-      box-shadow: 0 5px 0 #2d1606, 0 9px 12px rgba(0, 0, 0, 0.78);
-      transform: perspective(280px) rotateX(36deg);
+      width: 66px;
+      height: 66px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
       overflow: visible;
     }
     .unit-cutout-img {
-      width: 118%;
-      height: 132%;
+      width: 145%;
+      height: 145%;
       object-fit: contain;
-      object-position: bottom center;
-      transform: rotateX(-36deg) translateY(-10px);
-      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.75));
+      object-position: center;
+      filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.75));
+      animation: monsterFloat 1.8s infinite ease-in-out;
       pointer-events: none;
     }
 
