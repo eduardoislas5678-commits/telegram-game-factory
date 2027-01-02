@@ -1277,6 +1277,33 @@
       renderManoCombate();
       actualizarUI();
     }
+    
+    function cambiarManoCombate() {
+      if (estado.faseCombate !== "despliegue") {
+        return mostrarComic("⏳ SOLO EN TU TURNO");
+      }
+      const span = document.getElementById("txtCambiosMano");
+      let restantes = span ? parseInt(span.innerText || "3", 10) : 3;
+      if (restantes <= 0) {
+        return mostrarComic("🚫 SIN CAMBIOS");
+      }
+      restantes -= 1;
+      if (span) span.innerText = restantes;
+
+      const mazo = (estado.mazoActivo && estado.mazoActivo.length)
+        ? estado.mazoActivo
+        : (window.TODAS_LAS_CARTAS || []).map(c => c.id);
+
+      estado.manoMio = [];
+      for (let i = 0; i < 4; i++) {
+        const idRand = mazo[Math.floor(Math.random() * mazo.length)];
+        const obj = (window.TODAS_LAS_CARTAS || []).find(c => c.id === idRand) || (window.TODAS_LAS_CARTAS || [])[0];
+        if (obj) estado.manoMio.push({ ...obj });
+      }
+      estado.cartaSeleccionada = null;
+      mostrarComic("🔄 ¡NUEVA MANO!");
+      renderManoCombate();
+    }
 
         function tocarCarrilMio(idx) {
       if (estado.faseCombate !== "despliegue" && Number(estado.turnoDe) !== Number(userTg.id)) {
